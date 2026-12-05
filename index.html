@@ -1,104 +1,258 @@
 
-
-
 <!DOCTYPE html>
-<lang="pt">
-  <button onclick="adicionarVeiculo()">Adicionar veículo</button>
+<html lang="pt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-const SUPABASE_URL = "https://ykseorzdpqvivnlgydeh.supabase.co/rest/v1/";
-const SUPABASE_KEY = "sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF";
+  <title>Audenia Tracking</title>
 
-const supabaseClient = window.supabase.createClient(
-  SUPABASE_URL,
-  SUPABASE_KEY
-);
-</script>
-  <head>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Audenia Tracking</title>
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:Arial,sans-serif}
-header{background:#101c30;padding:24px 18px;border-bottom:1px solid #26364d}
-header h1{color:#16c7c0;margin:0;font-size:25px}
-header p{color:#aab7ca;margin-bottom:0}
-main{padding:20px;max-width:850px;margin:auto}
-h2{font-size:21px}
-.card{background:#152238;border:1px solid #293c58;border-radius:13px;padding:18px;margin:15px 0}
-.status{color:#27d69a;font-weight:bold}
-.map{height:230px;background:#1c3047;border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:#b9c8dc;padding:20px}
-input{width:100%;padding:13px;margin:10px 0;background:#0b1220;color:white;border:1px solid #40516b;border-radius:8px}
-footer{text-align:center;padding:25px;color:#8291a8}
-</style>
+  <!-- Biblioteca Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b1220;
+      color: white;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #101c30;
+      padding: 24px 18px;
+      border-bottom: 1px solid #26364d;
+    }
+
+    header h1 {
+      color: #16c7c0;
+      margin: 0;
+      font-size: 25px;
+    }
+
+    header p {
+      color: #aab7ca;
+      margin-bottom: 0;
+    }
+
+    main {
+      padding: 20px;
+      max-width: 850px;
+      margin: auto;
+    }
+
+    h2 {
+      font-size: 21px;
+    }
+
+    .card {
+      background: #152238;
+      border: 1px solid #293c58;
+      border-radius: 13px;
+      padding: 18px;
+      margin: 15px 0;
+    }
+
+    .status {
+      color: #27d69a;
+      font-weight: bold;
+    }
+
+    .map {
+      height: 230px;
+      background: #1c3047;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #b9c8dc;
+      padding: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin: 10px 0;
+      background: #0b1220;
+      color: white;
+      border: 1px solid #40516b;
+      border-radius: 8px;
+      font-size: 16px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #16c7c0;
+      color: #07131c;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 16px;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #8291a8;
+    }
+  </style>
 </head>
+
 <body>
-<header>
-<h1>◈ AUDENIA TRACKING</h1>
-<p>Plataforma Inteligente de Rastreamento Veicular</p>
-</header>
-<main>
-<h2>Painel de Controlo</h2>
-<div class="card">
-<h3>Bem-vindo à Audenia!</h3>
-<p>Gestão e monitorização da sua frota automóvel.</p>
-<p class="status">● Sistema demonstrativo ativo</p>
-</div>
-<h2>Localização dos veículos</h2>
-<div class="map">
-<div>
-<h2>📍 Mapa de Rastreamento</h2>
-<p>O mapa será integrado na próxima etapa.</p>
-</div>
-</div>
-<h2>Gestão de veículos</h2>
-<div class="card">
-<h3>Adicionar veículo</h3>
-<input placeholder="Matrícula do veículo">
-<input placeholder="Modelo do veículo">
-<input placeholder="IMEI do GPS">
-<button onclick="adicionarVeiculo()">Adicionar veículo</button>
-</div>
-<div class="card">
-<h3>Serviços Audenia</h3>
-<p>🚗 Rastreamento veicular</p>
-<p>📍 Localização em tempo real</p>
-<p>🔐 Segurança automóvel</p>
-<p>📊 Gestão de frotas</p>
-</div>
-</main>
-<footer>© 2026 Audenia Soluções Auto</footer>
-<script>
-async function adicionarVeiculo() {
-  const matricula = document.querySelector(
-    'input[placeholder="Matrícula do veículo"]'
-  ).value;
 
-  const modelo = document.querySelector(
-    'input[placeholder="Modelo do veículo"]'
-  ).value;
+  <header>
+    <h1>◈ AUDENIA TRACKING</h1>
+    <p>Plataforma Inteligente de Rastreamento Veicular</p>
+  </header>
 
-  const imei = document.querySelector(
-    'input[placeholder="IMEI do GPS"]'
-  ).value;
+  <main>
 
-  if (!matricula || !modelo || !imei) {
-    alert("Preencha todos os campos!");
-    return;
-  }
+    <h2>Painel de Controlo</h2>
 
-  const { error } = await supabaseClient
-    .from("Veículos")
-    .insert([{ matricula, modelo, imei }]);
+    <div class="card">
+      <h3>Bem-vindo à Audenia!</h3>
+      <p>Gestão e monitorização da sua frota automóvel.</p>
+      <p class="status">● Sistema demonstrativo ativo</p>
+    </div>
 
-  if (error) {
-    alert("Erro ao guardar: " + error.message);
-  } else {
-    alert("Veículo guardado com sucesso!");
-  }
-}
-</script>
+    <h2>Localização dos veículos</h2>
+
+    <div class="map">
+      <div>
+        <h2>📍 Mapa de Rastreamento</h2>
+        <p>O mapa será integrado na próxima etapa.</p>
+      </div>
+    </div>
+
+    <h2>Gestão de veículos</h2>
+
+    <div class="card">
+      <h3>Adicionar veículo</h3>
+
+      <input
+        id="matricula"
+        type="text"
+        placeholder="Matrícula do veículo"
+      >
+
+      <input
+        id="modelo"
+        type="text"
+        placeholder="Modelo do veículo"
+      >
+
+      <input
+        id="imei"
+        type="text"
+        placeholder="IMEI do GPS"
+      >
+
+      <button id="botaoAdicionar" onclick="adicionarVeiculo()">
+        Adicionar veículo
+      </button>
+    </div>
+
+    <div class="card">
+      <h3>Serviços Audenia</h3>
+      <p>🚗 Rastreamento veicular</p>
+      <p>📍 Localização em tempo real</p>
+      <p>🔐 Segurança automóvel</p>
+      <p>📊 Gestão de frotas</p>
+    </div>
+
+  </main>
+
+  <footer>
+    © 2026 Audenia Soluções Auto
+  </footer>
+
+  <script>
+
+    // CONFIGURAÇÃO SUPABASE
+
+    const SUPABASE_URL =
+      "https://ykseorzdpqvivnlgydeh.supabase.co";
+
+    const SUPABASE_KEY =
+      "sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_KEY
+    );
+
+    // FUNÇÃO PARA ADICIONAR VEÍCULO
+
+    async function adicionarVeiculo() {
+
+      const matricula = document
+        .getElementById("matricula").value.trim();
+
+      const modelo = document
+        .getElementById("modelo").value.trim();
+
+      const imei = document
+        .getElementById("imei").value.trim();
+
+      const botao = document.getElementById("botaoAdicionar");
+
+      if (!matricula || !modelo || !imei) {
+        alert("Preencha todos os campos!");
+        return;
+      }
+
+      botao.disabled = true;
+      botao.textContent = "A guardar...";
+
+      try {
+
+        const { error } = await supabaseClient
+          .from("Veículos")
+          .insert([
+            {
+              matricula: matricula,
+              modelo: modelo,
+              imei: imei
+            }
+          ]);
+
+        if (error) {
+          throw error;
+        }
+
+        alert("Veículo guardado com sucesso!");
+
+        document.getElementById("matricula").value = "";
+        document.getElementById("modelo").value = "";
+        document.getElementById("imei").value = "";
+
+      } catch (error) {
+
+        alert("Erro ao guardar veículo: " + error.message);
+
+      } finally {
+
+        botao.disabled = false;
+        botao.textContent = "Adicionar veículo";
+
+      }
+
+    }
+
+  </script>
+
 </body>
 </html>
+

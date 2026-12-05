@@ -58,7 +58,7 @@ footer{text-align:center;padding:25px;color:#8291a8}
 <input placeholder="Matrícula do veículo">
 <input placeholder="Modelo do veículo">
 <input placeholder="IMEI do GPS">
-<button onclick="alert('Veículo registado nesta demonstração!')">Adicionar veículo</button>
+<button onclick="adicionarVeiculo()">Adicionar veículo</button>
 </div>
 <div class="card">
 <h3>Serviços Audenia</h3>
@@ -69,5 +69,35 @@ footer{text-align:center;padding:25px;color:#8291a8}
 </div>
 </main>
 <footer>© 2026 Audenia Soluções Auto</footer>
+<script>
+async function adicionarVeiculo() {
+  const matricula = document.querySelector(
+    'input[placeholder="Matrícula do veículo"]'
+  ).value;
+
+  const modelo = document.querySelector(
+    'input[placeholder="Modelo do veículo"]'
+  ).value;
+
+  const imei = document.querySelector(
+    'input[placeholder="IMEI do GPS"]'
+  ).value;
+
+  if (!matricula || !modelo || !imei) {
+    alert("Preencha todos os campos!");
+    return;
+  }
+
+  const { error } = await supabaseClient
+    .from("Veículos")
+    .insert([{ matricula, modelo, imei }]);
+
+  if (error) {
+    alert("Erro ao guardar: " + error.message);
+  } else {
+    alert("Veículo guardado com sucesso!");
+  }
+}
+</script>
 </body>
 </html>

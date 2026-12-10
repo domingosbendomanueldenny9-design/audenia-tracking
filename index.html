@@ -56,7 +56,9 @@ async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
  hide('authCard',!!session);hide('profileCard',!session);
  hide('adminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);
- if(!session){currentCompanyId=null;return;}\n const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();\n hide('adminCard',!adminRow);
+ if(!session){currentCompanyId=null;return;}
+ const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+ hide('adminCard',!adminRow);
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id).limit(1);
  if(mErr){message('Não foi possível consultar a empresa: '+mErr.message,'error');return;}

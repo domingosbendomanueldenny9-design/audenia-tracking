@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#081522"><title>Audenia Tracking | Plataforma de Gestão de Frotas</title>
-<style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""><style>
 :root{--navy:#081522;--teal:#19c6bd;--ink:#102536;--muted:#607481;--line:#dce7ec}
 *{box-sizing:border-box}body{margin:0;background:#f3f7f9;color:var(--ink);font:16px Arial,sans-serif;line-height:1.5}
 header{background:var(--navy);color:white;padding:16px 5%;display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
@@ -86,9 +86,11 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div style="align-self:end"><button type="submit">Guardar veículo</button></div>
 </form></section>
 <section class="card hidden" id="vehiclesCard"><h2>Veículos registados</h2><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
+<section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
 <section class="card"><h2>Sobre o rastreamento GPS</h2><p class="muted">Esta versão permite entrar com acesso fornecido pela Audenia e registar veículos na empresa associada. Para mostrar posições num mapa, percursos, alertas e relatórios em tempo real, será necessário ligar os equipamentos GPS compatíveis e receber os dados do servidor/protocolo do dispositivo.</p></section>
 </main>
 <footer>© 2026 Audenia Soluções Auto · Audenia Tracking</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script type="module">
 import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 const SUPABASE_URL='https://ykseorzdpqvivnlgydeh.supabase.co';
@@ -97,12 +99,14 @@ const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
 let currentCompanyId=null;
 let cachedPlans=[];
 let cachedVehicles=[];
+let gpsMap=null;
+let gpsMarkers=null;
 const $=id=>document.getElementById(id);
 function message(text,type='ok'){const el=$('message');el.textContent=text;el.className='status '+type;}
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
- hide('authCard',!!session);hide('profileCard',!session);
+ hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',!session);
  hide('adminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
@@ -118,7 +122,7 @@ async function refresh(){
  const {data:co,error:cErr}=await supabase.from('companies').select('name').eq('id',currentCompanyId).maybeSingle();
  $('companyLabel').textContent='Empresa: '+(co?.name||'Empresa associada')+' · Perfil: '+members[0].role;
  if(cErr){message('Empresa encontrada, mas não foi possível ler o nome: '+cErr.message,'error');}
- hide('fleetSection',false);hide('vehiclesCard',false);await loadVehicles();
+ hide('fleetSection',false);hide('vehiclesCard',false);hide('gpsMapSection',false);await loadVehicles();await loadGpsMap();
 }
 function kz(value){return new Intl.NumberFormat('pt-AO',{maximumFractionDigits:0}).format(Number(value)||0)+' Kz';}
 function dateLabel(value){if(!value)return '—';let d=new Date(value);if(Number.isNaN(d.getTime())){const normalized=String(value).replace(' ','T').replace(/([+-]\\d{2})$/,'$1:00');d=new Date(normalized);}return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',year:'numeric'}).format(d);}
@@ -237,6 +241,27 @@ async function reviewPayment(id,status){
  await loadBilling();
  if(currentCompanyId)await loadClientPayments();
 }
+async function loadGpsMap(){
+ const box=$('gpsMapMessage');
+ box.textContent='A consultar as últimas posições recebidas...';box.className='status';
+ if(!window.L){box.textContent='Não foi possível carregar a biblioteca do mapa. Verifique a ligação à Internet.';box.className='status error';return;}
+ if(!gpsMap){gpsMap=L.map('gpsMap').setView([-8.8383,13.2344],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(gpsMap);gpsMarkers=L.layerGroup().addTo(gpsMap);}
+ gpsMap.invalidateSize();gpsMarkers.clearLayers();
+ const {data:positions,error}=await supabase.from('gps_positions').select('vehicle_id,latitude,longitude,speed_kmh,recorded_at,device_imei').eq('company_id',currentCompanyId).order('recorded_at',{ascending:false}).limit(500);
+ if(error){box.textContent='Não foi possível consultar posições GPS: '+error.message;box.className='status error';return;}
+ const latest=new Map();
+ (positions||[]).forEach(p=>{if(!latest.has(p.vehicle_id))latest.set(p.vehicle_id,p);});
+ if(!latest.size){box.textContent='Ainda não foram recebidas posições GPS para esta empresa. O mapa está preparado, mas só mostrará veículos depois de o servidor GPS receber dados reais.';box.className='status';return;}
+ const ids=[...latest.keys()];
+ const {data:vehicles,error:vError}=await supabase.from('Veículos').select('id,matricula,modelo').in('id',ids);
+ if(vError){box.textContent='As posições foram encontradas, mas não foi possível carregar os dados dos veículos: '+vError.message;box.className='status error';return;}
+ const names=new Map((vehicles||[]).map(v=>[v.id,[v.matricula,v.modelo].filter(Boolean).join(' · ')||'Veículo']));
+ const bounds=[];
+ latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const marker=L.marker([lat,lng]).addTo(gpsMarkers);const title=names.get(id)||'Veículo';const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+title.replace(/[&<>"]/g,'')+'</strong><br>Velocidade: '+(Number(p.speed_kmh)||0)+' km/h<br>Última posição: '+when);bounds.push([lat,lng]);});
+ if(bounds.length){gpsMap.fitBounds(bounds,{padding:[30,30],maxZoom:15});}
+ box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';
+}
+$('refreshGpsMap').addEventListener('click',loadGpsMap);
 async function loadVehicles(){
  const {data,error}=await supabase.from('Veículos').select('id,matricula,modelo,imei,Proprietária,Telefone').eq('company_id',currentCompanyId).order('id',{ascending:false});
  if(error){message('Erro ao carregar veículos: '+error.message,'error');return;}

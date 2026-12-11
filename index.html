@@ -45,7 +45,17 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <p class="muted">Consulta exclusiva da administração. Os IMEI são apresentados parcialmente ocultos. Nenhum equipamento ou histórico será alterado nesta área.</p>
 <div class="actions"><button type="button" class="secondary" id="gpsInventoryRefresh">Actualizar inventário</button><span id="gpsInventoryCount" class="muted">A carregar...</span></div>
 <div id="gpsInventoryMessage" class="status hidden" role="status"></div>
-<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="7">A carregar inventário...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th><th>Gestão</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="8">A carregar inventário...</td></tr></tbody></table></div>
+<div id="gpsDeviceStatusPanel" class="card hidden" style="background:#f5f9fa">
+<h3>Alterar estado do equipamento seleccionado</h3>
+<p id="gpsDeviceStatusLabel" class="muted"></p>
+<label for="gpsDeviceNewStatus">Novo estado</label>
+<select id="gpsDeviceNewStatus"><option value="available">Disponível</option><option value="maintenance">Em manutenção</option><option value="faulty">Avariado</option><option value="deactivated">Desactivado</option><option value="installed">Instalado</option></select>
+<label for="gpsDeviceStatusNote">Motivo / observação obrigatória</label>
+<textarea id="gpsDeviceStatusNote" rows="3" maxlength="1000" placeholder="Explique o motivo desta alteração..."></textarea>
+<div class="actions"><button type="button" id="gpsDeviceStatusSave">Guardar alteração</button><button type="button" class="secondary" id="gpsDeviceStatusCancel">Cancelar</button></div>
+<div id="gpsDeviceStatusMessage" class="status hidden"></div>
+</div>
 <div class="divider"></div>
 <h2>Histórico de instalações e substituições</h2>
 <p class="muted">Consulta administrativa das instalações actuais e anteriores. Os registos encerrados permanecem guardados para auditoria.</p>
@@ -319,6 +329,32 @@ async function loadVehicles(){
  $('emptyVehicles').classList.toggle('hidden',!!(data&&data.length));
 }
 
+let selectedGpsDeviceId=null;
+const gpsStatusLabels={available:'Disponível',installed:'Instalado',maintenance:'Em manutenção',faulty:'Avariado',deactivated:'Desactivado'};
+function openGpsDeviceStatus(device){
+ selectedGpsDeviceId=device.id;
+ $('gpsDeviceStatusLabel').textContent='IMEI terminado em '+(device.imei_suffix||'—')+' · '+(device.vehicle_label||'Sem veículo')+' · Estado actual: '+(gpsStatusLabels[device.status]||device.status||'Não definido');
+ $('gpsDeviceNewStatus').value=device.status||'available';
+ $('gpsDeviceStatusNote').value='';
+ $('gpsDeviceStatusMessage').className='status hidden';
+ $('gpsDeviceStatusMessage').textContent='';
+ $('gpsDeviceStatusPanel').classList.remove('hidden');
+ $('gpsDeviceStatusPanel').scrollIntoView({behavior:'smooth',block:'center'});
+}
+$('gpsDeviceStatusCancel').addEventListener('click',()=>{$('gpsDeviceStatusPanel').classList.add('hidden');selectedGpsDeviceId=null;});
+$('gpsDeviceStatusSave').addEventListener('click',async()=>{
+ const note=$('gpsDeviceStatusNote').value.trim();
+ const status=$('gpsDeviceNewStatus').value;
+ const box=$('gpsDeviceStatusMessage');
+ if(!selectedGpsDeviceId){box.textContent='Seleccione primeiro um equipamento.';box.className='status error';return;}
+ if(note.length<3){box.textContent='Explique o motivo da alteração (mínimo 3 caracteres).';box.className='status error';return;}
+ const btn=$('gpsDeviceStatusSave');btn.disabled=true;box.textContent='A guardar alteração...';box.className='status';
+ const {data,error}=await supabase.functions.invoke('manage-gps-device',{body:{device_id:selectedGpsDeviceId,status,note}});
+ btn.disabled=false;
+ if(error||data?.error){box.textContent=data?.error||('Não foi possível alterar o estado: '+error.message);box.className='status error';return;}
+ box.textContent='Estado actualizado e alteração registada no histórico.';box.className='status ok';
+ await loadGpsInventory();
+});
 async function loadGpsInventory(){
  const msg=$('gpsInventoryMessage'),body=$('gpsInventoryRows'),count=$('gpsInventoryCount');
  const historyBody=$('gpsHistoryRows'),historyCount=$('gpsHistoryCount');
@@ -331,14 +367,15 @@ async function loadGpsInventory(){
  }
  const devices=data?.devices||[];
  count.textContent=String(devices.length)+' equipamento(s)';
- if(!devices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem equipamentos GPS registados.';tr.appendChild(td);body.appendChild(tr);}
+ if(!devices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Ainda não existem equipamentos GPS registados.';tr.appendChild(td);body.appendChild(tr);}
  else{
-  const now=Date.now();
   devices.forEach(d=>{
    const tr=document.createElement('tr');
-   const state=!d.is_active?'Desactivado':!d.last_seen_at?'A aguardar primeiro sinal':(now-new Date(d.last_seen_at).getTime()>24*60*60*1000?'Sem comunicação':'Activo');
+   const state=gpsStatusLabels[d.status]||(!d.is_active?'Desactivado':!d.last_seen_at?'A aguardar primeiro sinal':'Sem comunicação / activo');
    const values=[d.company_name,d.vehicle_label,d.imei_suffix?'••••••••••'+d.imei_suffix:'—',[d.model,d.protocol].filter(Boolean).join(' · ')||'—',state,dateLabel(d.last_seen_at),dateLabel(d.created_at)];
-   values.forEach(v=>cell(tr,v));body.appendChild(tr);
+   values.forEach(v=>cell(tr,v));
+   const action=document.createElement('td');const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Gerir estado';btn.addEventListener('click',()=>openGpsDeviceStatus(d));action.appendChild(btn);tr.appendChild(action);
+   body.appendChild(tr);
   });
  }
  const history=data?.history||[];

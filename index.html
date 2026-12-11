@@ -511,7 +511,7 @@ async function loadGpsMaintenance(){
  $('maintenanceCase').querySelectorAll('option').forEach(o=>{if(o.value&&!openItems.some(x=>x.id===o.value))o.remove();});
  const body=$('gpsMaintenanceRows');body.replaceChildren();
  $('gpsMaintenanceCount').textContent=items.length+' registo(s)';
- if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Ainda não existem avarias registadas.';tr.appendChild(td);body.appendChild(tr);}
+ if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='Ainda não existem avarias registadas.';tr.appendChild(td);body.appendChild(tr);}
  items.forEach(x=>{
   const tr=document.createElement('tr');
   const vals=['••••'+(x.imei_suffix||'----'),x.vehicle_label,x.issue_type,maintenancePriorityLabels[x.priority]||x.priority,maintenanceStatusLabels[x.status]||x.status,x.technician_name||'—',x.cost_kz==null?'—':Number(x.cost_kz).toLocaleString('pt-PT'),x.opened_at?new Date(x.opened_at).toLocaleString('pt-PT'):'—'];

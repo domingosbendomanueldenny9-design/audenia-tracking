@@ -20,10 +20,10 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 </style>
 </head>
 <body>
-<header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#conta">A minha conta</a><a href="#frota">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
+<header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
 <main>
-<section class="hero" id="inicio"><div style="color:#19c6bd;font-weight:bold;letter-spacing:1px">GESTÃO INTELIGENTE DE FROTAS</div><h1>Mais controlo e organização para os seus veículos.</h1><p>Registe os seus veículos e organize a informação da sua empresa num só lugar. O rastreamento GPS em tempo real depende da integração dos equipamentos e do serviço de localização.</p></section>
-<div id="message" class="status hidden" role="status"></div>
+<section class="hero" id="inicio"><div style="color:#19c6bd;font-weight:bold;letter-spacing:1px">GESTÃO INTELIGENTE DE FROTAS</div><h1>Mais controlo e organização para os seus veículos.</h1><p>Registe os seus veículos e organize a informação da sua empresa num só lugar. O rastreamento GPS em tempo real depende da integração dos equipamentos e do serviço de localização.</p><div class="actions"><a class="btn" href="#conta">Aceder à plataforma</a><a class="btn" href="#recursos" style="background:#e7eff2;color:#17394a">Conhecer funcionalidades</a></div></section>
+<section class="card" id="recursos"><h2>Uma plataforma para organizar a sua frota</h2><div class="grid"><article class="card"><h3>Gestão de veículos</h3><p class="muted">Registe matrículas, modelos e dados de contacto, com acesso associado à empresa.</p></article><article class="card"><h3>Inventário GPS</h3><p class="muted">A administração controla o registo dos equipamentos e a sua associação aos veículos.</p></article><article class="card"><h3>Mapa e posições</h3><p class="muted">Consulte posições recebidas pelo sistema quando o servidor e os equipamentos estiverem ligados.</p></article><article class="card"><h3>Planos e pagamentos</h3><p class="muted">Acompanhe mensalidades e submeta pagamentos para validação da Audenia.</p></article></div><p class="muted"><small>Nota: a visualização de posições em tempo real requer integração GPS e servidor de rastreamento activos.</small></p></section>\n<div id="message" class="status hidden" role="status"></div>
 <section class="grid" id="conta">
 <div class="card" id="authCard"><h2>Aceder à plataforma</h2><p class="muted">Entre com os dados de acesso fornecidos pela Audenia.</p>
 <form id="authForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required placeholder="nome@exemplo.com"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres"><div class="actions"><button type="submit" id="loginBtn">Entrar</button></div></form>
@@ -126,7 +126,7 @@ function message(text,type='ok'){const el=$('message');el.textContent=text;el.cl
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
- hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);
+ hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);hide('fleetNav',true);
  hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
@@ -138,7 +138,7 @@ async function refresh(){
  if(mErr){message('Não foi possível consultar a empresa: '+mErr.message,'error');return;}
  if(!members||!members.length){currentCompanyId=null;$('companyLabel').textContent=adminRow?'Administrador da plataforma Audenia.':'A sua conta ainda não foi associada a uma empresa. Contacte a Audenia.';return;}
  if(members.length>1){currentCompanyId=null;$('companyLabel').textContent='A sua conta está associada a mais de uma empresa. Por segurança, contacte a Audenia para seleccionar a empresa correcta.';message('Acesso suspenso nesta sessão: existe mais de uma empresa associada à conta.','error');return;}
- currentCompanyId=members[0].company_id;
+ currentCompanyId=members[0].company_id;hide('fleetNav',false);
  if(['owner','admin'].includes(members[0].role)){hide('clientPaymentsSection',false);await loadClientPayments();}
  const {data:co,error:cErr}=await supabase.from('companies').select('name').eq('id',currentCompanyId).maybeSingle();
  $('companyLabel').textContent='Empresa: '+(co?.name||'Empresa associada')+' · Perfil: '+members[0].role;

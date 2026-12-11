@@ -148,6 +148,22 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <button type="button" class="secondary" id="clientDetailClose">Fechar ficha</button>
 </div>
 </section>
+<section class="card hidden" id="platformControlSection">
+<h2>Centro de controlo administrativo</h2>
+<p class="muted">Visão consolidada de contas, mensalidades expiradas, pagamentos pendentes e contas sem empresa associada. Consulta apenas; nenhuma conta ou pagamento é alterado automaticamente.</p>
+<div id="platformControlMessage" class="status hidden" role="status"></div>
+<div class="actions"><button type="button" id="platformControlRefresh">Actualizar controlo</button><span id="platformControlUpdated" class="muted"></span></div>
+<div class="grid">
+<div class="card"><strong>Contas de utilizador</strong><h2 id="controlUsers">—</h2></div>
+<div class="card"><strong>Mensalidades expiradas</strong><h2 id="controlExpired">—</h2></div>
+<div class="card"><strong>Pagamentos pendentes</strong><h2 id="controlPending">—</h2></div>
+<div class="card"><strong>Contas sem empresa</strong><h2 id="controlOrphans">—</h2></div>
+</div>
+<h3>Mensalidades expiradas</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Plano</th><th>Veículo</th><th>Estado</th><th>Expirou em</th></tr></thead><tbody id="controlExpiredRows"><tr><td colspan="5">A carregar...</td></tr></tbody></table></div>
+<h3>Pagamentos pendentes de revisão</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Cliente</th><th>Valor (Kz)</th><th>Meses</th><th>Método</th><th>Referência</th><th>Submetido em</th></tr></thead><tbody id="controlPendingRows"><tr><td colspan="7">A carregar...</td></tr></tbody></table></div>
+<h3>Contas sem empresa associada</h3><div class="table-wrap"><table><thead><tr><th>E-mail</th><th>Registada em</th><th>E-mail confirmado</th><th>Estado</th></tr></thead><tbody id="controlOrphanRows"><tr><td colspan="4">A carregar...</td></tr></table></div>
+<h3>Histórico de decisões administrativas</h3><div class="table-wrap"><table><thead><tr><th>Conta</th><th>Acção</th><th>Motivo</th><th>Administrador</th><th>Data</th></tr></thead><tbody id="controlAuditRows"><tr><td colspan="5">A carregar...</td></tr></tbody></table></div>
+</section>
 <section class="card hidden" id="companyManagementSection">
 <h2>Gestão de empresas e clientes</h2>
 <p class="muted">Consulta administrativa das empresas, membros, frota, equipamentos GPS e mensalidades. Esta área não altera dados.</p>
@@ -244,8 +260,8 @@ async function refresh(){
  hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
- hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('clientManagementSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
- if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}if(adminRow){await loadClientManagement();}
+ hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('clientManagementSection',!adminRow);hide('platformControlSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
+ if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}if(adminRow){await loadClientManagement();}if(adminRow){await loadPlatformControl();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id);
@@ -663,6 +679,32 @@ $('maintenanceReportExport').addEventListener('click',()=>{
 $('gpsMaintenanceRefresh').addEventListener('click',loadGpsMaintenance);
 
 
+
+
+let platformControlData=null;
+function controlFill(id,items,cols,empty){
+ const body=$(id);body.replaceChildren();
+ if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=cols;td.textContent=empty;tr.appendChild(td);body.appendChild(tr);return;}
+ items.forEach(item=>{const tr=document.createElement('tr');item.forEach(v=>cell(tr,v));body.appendChild(tr);});
+}
+async function loadPlatformControl(){
+ const msg=$('platformControlMessage');
+ const {data,error}=await supabase.functions.invoke('platform-account-control',{body:{}});
+ if(error||data?.error){msg.textContent=data?.error||error.message;msg.className='status error';$('platformControlUpdated').textContent='Falha na actualização';return;}
+ platformControlData=data;
+ $('controlUsers').textContent=data.summary.users;
+ $('controlExpired').textContent=data.summary.expired_subscriptions;
+ $('controlPending').textContent=data.summary.pending_payments;
+ $('controlOrphans').textContent=data.summary.unassociated_accounts;
+ const expired=(data.subscriptions||[]).filter(x=>x.expired);
+ controlFill('controlExpiredRows',expired.map(x=>[x.company_name,x.plan_code||'—',String(x.vehicle_id),x.status,x.expires_at?new Date(x.expires_at).toLocaleDateString('pt-AO'):'—']),5,'Não existem mensalidades expiradas.');
+ controlFill('controlPendingRows',(data.pending_payments||[]).map(x=>[x.company_name,x.customer_email||'Conta não identificada',Number(x.amount_kz||0).toLocaleString('pt-AO'),x.months_paid||'—',x.payment_method||'—',x.payment_reference||'—',x.submitted_at?new Date(x.submitted_at).toLocaleDateString('pt-AO'):'—']),7,'Não existem pagamentos pendentes.');
+ controlFill('controlOrphanRows',(data.unassociated_accounts||[]).map(x=>[x.email||'Sem e-mail',x.created_at?new Date(x.created_at).toLocaleDateString('pt-AO'):'—',x.email_confirmed?'Sim':'Não',x.banned_until&&new Date(x.banned_until)>new Date()?'Bloqueada':'Sem empresa']),4,'Não existem contas sem empresa associada no conjunto consultado.');
+ controlFill('controlAuditRows',(data.audit||[]).map(x=>[x.target_email||x.target_user_id,x.action==='suspend'?'Suspensão':'Reactivação',x.reason,x.admin_email||x.performed_by,x.performed_at?new Date(x.performed_at).toLocaleString('pt-AO'):'—']),5,'Ainda não existem decisões administrativas registadas.');
+ msg.textContent='Dados actualizados. Esta área é apenas de consulta; pagamentos e contas não foram alterados.';
+ msg.className='status ok';$('platformControlUpdated').textContent='Actualizado: '+new Date().toLocaleString('pt-AO');
+}
+$('platformControlRefresh').addEventListener('click',loadPlatformControl);
 
 let clientManagementItems=[];
 function clientMgmtMessage(t,error=false){const e=$('clientManagementMessage');e.textContent=t;e.className='status '+(error?'error':'ok');}

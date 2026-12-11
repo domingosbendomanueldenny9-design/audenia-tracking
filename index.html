@@ -109,9 +109,10 @@ async function refresh(){
  hide('adminCard',!adminRow);
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
- const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id).limit(1);
+ const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id);
  if(mErr){message('Não foi possível consultar a empresa: '+mErr.message,'error');return;}
  if(!members||!members.length){currentCompanyId=null;$('companyLabel').textContent=adminRow?'Administrador da plataforma Audenia.':'A sua conta ainda não foi associada a uma empresa. Contacte a Audenia.';return;}
+ if(members.length>1){currentCompanyId=null;$('companyLabel').textContent='A sua conta está associada a mais de uma empresa. Por segurança, contacte a Audenia para seleccionar a empresa correcta.';message('Acesso suspenso nesta sessão: existe mais de uma empresa associada à conta.','error');return;}
  currentCompanyId=members[0].company_id;
  if(['owner','admin'].includes(members[0].role)){hide('clientPaymentsSection',false);await loadClientPayments();}
  const {data:co,error:cErr}=await supabase.from('companies').select('name').eq('id',currentCompanyId).maybeSingle();

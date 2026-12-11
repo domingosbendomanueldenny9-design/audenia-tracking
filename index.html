@@ -143,6 +143,14 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div class="table-wrap"><table><thead><tr><th>Cliente</th><th>E-mail</th><th>Telefone</th><th>Empresa</th><th>Função</th><th>Estado</th><th>Pagamentos</th><th>Registado em</th><th>Detalhes</th></tr></thead><tbody id="clientManagementRows"><tr><td colspan="9">A carregar...</td></tr></tbody></table></div>
 <div id="clientDetailPanel" class="card hidden" style="background:#f5f9fa">
 <h3 id="clientDetailTitle">Ficha do cliente</h3><p id="clientDetailSummary" class="muted"></p>
+<div class="card" style="background:#fff4e5;border:1px solid #e7c98c">
+<h4>Controlo de acesso</h4>
+<p class="muted">A suspensão impede o acesso à conta. A reactivação retira o bloqueio. Ambas as operações exigem motivo e confirmação.</p>
+<label for="clientAccountActionReason">Motivo obrigatório</label>
+<textarea id="clientAccountActionReason" rows="3" maxlength="1000" placeholder="Explique o motivo desta decisão (mínimo 5 caracteres)"></textarea>
+<div class="actions"><button type="button" id="clientAccountSuspend" class="danger">Suspender acesso</button><button type="button" id="clientAccountReactivate" class="secondary">Reactivar acesso</button></div>
+<p id="clientAccountActionMessage" class="muted" role="status"></p>
+</div>
 <h4>Histórico de pagamentos submetidos</h4>
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor (Kz)</th><th>Meses</th><th>Método</th><th>Estado</th><th>Submetido em</th><th>Revisto em</th></tr></thead><tbody id="clientPaymentHistoryRows"></tbody></table></div>
 <button type="button" class="secondary" id="clientDetailClose">Fechar ficha</button>
@@ -735,8 +743,35 @@ function renderClientManagement(){
   const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Ver ficha';btn.addEventListener('click',()=>showClientManagementDetails(x.user_id,x.company_id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
  });
 }
+
+let selectedClientAccount=null;
+async function executeClientAccountAction(action){
+ const x=selectedClientAccount;if(!x)return;
+ const reason=$('clientAccountActionReason').value.trim();
+ if(reason.length<5){$('clientAccountActionMessage').textContent='Escreva um motivo com pelo menos 5 caracteres.';return;}
+ const verb=action==='suspend'?'SUSPENDER':'REACTIVAR';
+ if(!confirm('Confirma '+verb+' o acesso de '+(x.email||x.user_id)+'? Esta operação será registada na auditoria.'))return;
+ const buttons=[$('clientAccountSuspend'),$('clientAccountReactivate')];buttons.forEach(b=>b.disabled=true);
+ $('clientAccountActionMessage').textContent='A executar operação...';
+ const {data,error}=await supabase.functions.invoke('manage-platform-account',{body:{target_user_id:x.user_id,action,reason,confirm:true}});
+ buttons.forEach(b=>b.disabled=false);
+ if(error||data?.error){$('clientAccountActionMessage').textContent=data?.error||error.message;return;}
+ $('clientAccountActionMessage').textContent=data.message||'Operação concluída.';
+ $('clientAccountActionReason').value='';
+ await loadClientManagement();await loadPlatformControl();
+ const refreshed=clientManagementItems.find(v=>v.user_id===x.user_id&&v.company_id===x.company_id);
+ if(refreshed){selectedClientAccount=refreshed;$('clientDetailSummary').textContent=(refreshed.email||'Sem e-mail')+' · '+(refreshed.phone||'Sem telefone')+' · '+refreshed.company_name+' · Função: '+refreshed.membership_role+' · Estado: '+refreshed.account_status;}
+}
+$('clientAccountSuspend').addEventListener('click',()=>executeClientAccountAction('suspend'));
+$('clientAccountReactivate').addEventListener('click',()=>executeClientAccountAction('reactivate'));
+
 function showClientManagementDetails(userId,companyId){
  const x=clientManagementItems.find(v=>v.user_id===userId&&v.company_id===companyId);if(!x)return;
+ selectedClientAccount=x;
+ $('clientAccountSuspend').disabled=x.account_status==='Bloqueada';
+ $('clientAccountReactivate').disabled=x.account_status!=='Bloqueada';
+ $('clientAccountActionMessage').textContent=x.account_status==='Bloqueada'?'Esta conta está suspensa.':'Conta não suspensa.';
+
  $('clientDetailTitle').textContent=x.display_name||x.email||'Cliente';
  $('clientDetailSummary').textContent=(x.email||'Sem e-mail')+' · '+(x.phone||'Sem telefone')+' · '+x.company_name+' · Função: '+x.membership_role+' · Estado: '+x.account_status;
  const body=$('clientPaymentHistoryRows');body.replaceChildren();

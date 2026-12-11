@@ -79,7 +79,7 @@ async function refresh(){
  hide('fleetSection',false);hide('vehiclesCard',false);await loadVehicles();
 }
 function kz(value){return new Intl.NumberFormat('pt-AO',{maximumFractionDigits:0}).format(Number(value)||0)+' Kz';}
-function dateLabel(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('pt-PT');}
+function dateLabel(value){if(!value)return '—';let d=new Date(value);if(Number.isNaN(d.getTime())){const normalized=String(value).replace(' ','T').replace(/([+-]\\d{2})$/,'$1:00');d=new Date(normalized);}return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',year:'numeric'}).format(d);}
 function cell(row,value){const td=document.createElement('td');td.textContent=value??'—';row.appendChild(td);}
 async function loadBilling(){
  const box=$('billingMessage');box.className='status hidden';box.textContent='';

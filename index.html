@@ -77,6 +77,20 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div class="card"><strong>Custo total registado</strong><h2 id="reportMaintenanceCost">—</h2></div>
 </div>
 <div class="divider"></div>
+<h3>Relatório financeiro de manutenção</h3>
+<p class="muted">Filtre os registos carregados por período e empresa. O relatório e a exportação incluem até 300 avarias mais recentes devolvidas pelo sistema.</p>
+<div class="grid">
+<div><label for="maintenanceReportFrom">Data inicial</label><input type="date" id="maintenanceReportFrom"></div>
+<div><label for="maintenanceReportTo">Data final</label><input type="date" id="maintenanceReportTo"></div>
+<div><label for="maintenanceReportCompany">Empresa</label><select id="maintenanceReportCompany"><option value="">Todas as empresas</option></select></div>
+<div class="actions" style="align-items:end"><button type="button" id="maintenanceReportApply">Aplicar filtros</button><button type="button" class="secondary" id="maintenanceReportExport">Exportar CSV (Excel)</button></div>
+</div>
+<div class="grid">
+<div class="card"><strong>Registos no período</strong><h2 id="maintenanceReportCount">—</h2></div>
+<div class="card"><strong>Despesas registadas</strong><h2 id="maintenanceReportTotal">—</h2></div>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>Equipamento</th><th>Avaria</th><th>Estado</th><th>Custo (Kz)</th><th>Data</th></tr></thead><tbody id="maintenanceReportRows"><tr><td colspan="7">A carregar relatório...</td></tr></tbody></table></div>
+<div class="divider"></div>
 <h2>Manutenção e reparação GPS</h2>
 <p class="muted">Área exclusiva da administração. Registe avarias, intervenções, custos e conclusão de reparações. Não existem registos fictícios.</p>
 <div id="gpsMaintenanceMessage" class="status hidden" role="status"></div>
@@ -521,6 +535,7 @@ async function loadGpsMaintenance(){
  $('reportCasesResolved').textContent=String(resolvedCount);
  $('reportDevicesMaintenance').textContent=String(maintenanceCount);
  $('reportMaintenanceCost').textContent=Number(totalCost).toLocaleString('pt-AO',{maximumFractionDigits:2})+' Kz';
+ renderMaintenanceFinancialReport();
  const deviceSelect=$('maintenanceDevice'),oldDevice=deviceSelect.value;deviceSelect.replaceChildren(new Option('Seleccione o equipamento',''));
  devices.forEach(d=>deviceSelect.add(new Option('••••'+(d.imei_suffix||'----')+' · '+(d.vehicle_label||'Veículo'),d.id)));
  if(devices.some(d=>d.id===oldDevice))deviceSelect.value=oldDevice;
@@ -574,7 +589,46 @@ function showGpsMaintenanceHistory(id){
  $('gpsMaintenanceHistoryPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('gpsMaintenanceHistoryClose').addEventListener('click',()=>$('gpsMaintenanceHistoryPanel').classList.add('hidden'));
-\n$('gpsMaintenanceRefresh').addEventListener('click',loadGpsMaintenance);
+\n
+let maintenanceReportItems=[];
+function getFilteredMaintenanceReport(){
+ const from=$('maintenanceReportFrom').value,to=$('maintenanceReportTo').value,company=$('maintenanceReportCompany').value;
+ return maintenanceReportItems.filter(x=>{
+  const day=String(x.opened_at||'').slice(0,10);
+  return (!from||day>=from)&&(!to||day<=to)&&(!company||x.company_id===company);
+ });
+}
+function renderMaintenanceFinancialReport(){
+ const companies=new Map();
+ gpsMaintenanceItems.forEach(x=>companies.set(x.company_id,x.company_name||'Empresa não identificada'));
+ const sel=$('maintenanceReportCompany'),old=sel.value;sel.replaceChildren(new Option('Todas as empresas',''));
+ [...companies.entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt')).forEach(([id,name])=>sel.add(new Option(name,id)));
+ if(companies.has(old))sel.value=old;
+ maintenanceReportItems=gpsMaintenanceItems;
+ const items=getFilteredMaintenanceReport(),body=$('maintenanceReportRows');body.replaceChildren();
+ const total=items.reduce((s,x)=>s+Number(x.total_cost_kz??x.cost_kz??0),0);
+ $('maintenanceReportCount').textContent=String(items.length);
+ $('maintenanceReportTotal').textContent=total.toLocaleString('pt-AO',{maximumFractionDigits:2})+' Kz';
+ if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Não existem registos para os filtros seleccionados.';tr.appendChild(td);body.appendChild(tr);}
+ items.forEach(x=>{const tr=document.createElement('tr');[
+  x.company_name||'Empresa não identificada',x.vehicle_label||'—','••••'+(x.imei_suffix||'----'),
+  x.issue_type,maintenanceStatusLabels[x.status]||x.status,
+  Number(x.total_cost_kz??x.cost_kz??0).toLocaleString('pt-AO',{maximumFractionDigits:2}),
+  x.opened_at?new Date(x.opened_at).toLocaleDateString('pt-AO'):'—'
+ ].forEach(v=>cell(tr,v));body.appendChild(tr);});
+}
+$('maintenanceReportApply').addEventListener('click',renderMaintenanceFinancialReport);
+$('maintenanceReportCompany').addEventListener('change',renderMaintenanceFinancialReport);
+$('maintenanceReportExport').addEventListener('click',()=>{
+ const items=getFilteredMaintenanceReport();
+ const cols=['Empresa','Veiculo','IMEI final 4 digitos','Avaria','Estado','Prioridade','Custo Kz','Data abertura'];
+ const rows=items.map(x=>[x.company_name||'',x.vehicle_label||'',x.imei_suffix||'',x.issue_type,maintenanceStatusLabels[x.status]||x.status,maintenancePriorityLabels[x.priority]||x.priority,Number(x.total_cost_kz??x.cost_kz??0).toFixed(2),x.opened_at||'']);
+ const csv='\uFEFF'+[cols,...rows].map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='audenia-relatorio-manutencao.csv';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+});
+
+$('gpsMaintenanceRefresh').addEventListener('click',loadGpsMaintenance);
 
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){message('Não foi possível entrar: '+error.message,'error');return;}message('Sessão iniciada com sucesso.');await refresh();});
 $('inviteForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('clientEmail').value.trim(),company_name=$('clientCompany').value.trim();$('inviteBtn').disabled=true;const {data,error}=await supabase.functions.invoke('create-client-account',{body:{email,company_name}});$('inviteBtn').disabled=false;if(error){message('Não foi possível criar a conta: '+error.message,'error');return;}if(data?.error){message(data.error,'error');return;}$('inviteForm').reset();message('Convite enviado para '+email+'. O cliente deverá abrir o e-mail para definir a palavra-passe.');});

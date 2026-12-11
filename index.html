@@ -10,7 +10,7 @@ header{background:var(--navy);color:white;padding:16px 5%;display:flex;justify-c
 .brand{font-weight:900;font-size:1.3rem}.brand span{color:var(--teal)}nav{display:flex;gap:16px;flex-wrap:wrap}nav a{color:white;text-decoration:none}
 main{max-width:1100px;margin:auto;padding:30px 18px 60px}.hero{background:linear-gradient(125deg,#081522,#12384c);color:white;padding:38px;border-radius:18px;margin-bottom:25px}.hero h1{font-size:clamp(2rem,5vw,3.2rem);line-height:1.1;margin:10px 0}.hero p{color:#d0e0e8;max-width:680px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px}.card{background:white;border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px;box-shadow:0 8px 24px #0b26380a}
-h2{margin:0 0 14px;color:#0b2638}.muted{color:var(--muted)}label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 5px}input{width:100%;padding:12px;border:1px solid #cbd9df;border-radius:8px;font-size:1rem}
+h2{margin:0 0 14px;color:#0b2638}.muted{color:var(--muted)}label{display:block;font-weight:700;font-size:.92rem;margin:12px 0 5px}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd9df;border-radius:8px;font-size:1rem;background:white;color:var(--ink)}
 button,.btn{border:0;background:var(--teal);color:#06212b;padding:12px 16px;border-radius:8px;font-weight:800;font-size:.96rem;cursor:pointer;text-decoration:none;display:inline-block;margin-top:12px}
 button.secondary{background:#e7eff2;color:#17394a}button.danger{background:#fee8e7;color:#8d2824}
 .actions{display:flex;gap:8px;flex-wrap:wrap}.status{padding:12px;border-radius:8px;background:#edf5f6;margin:12px 0;white-space:pre-wrap}.status.error{background:#fff0ef;color:#9c3029}.status.ok{background:#e8f7ef;color:#17643c}
@@ -40,7 +40,7 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div><label for="planCode">Código do plano</label><input id="planCode" required pattern="[a-z0-9_-]+" placeholder="Ex.: premium"></div>
 <div><label for="planName">Nome do plano</label><input id="planName" required placeholder="Ex.: Audenia Premium"></div>
 <div><label for="planPrice">Valor mensal (Kz)</label><input id="planPrice" type="number" min="1" step="1" required placeholder="10000"></div>
-<div><label for="planFeatures">Funcionalidades (uma por linha)</label><input id="planFeatures" required placeholder="Localização GPS; Histórico; Alertas"></div>
+<div><label for="planFeatures">Funcionalidades (uma por linha)</label><textarea id="planFeatures" required rows="3" placeholder="Localização GPS&#10;Histórico&#10;Alertas"></textarea></div>
 <div><label><input id="planActive" type="checkbox" checked style="width:auto"> Plano disponível</label><button type="submit" id="savePlanBtn">Guardar plano</button></div>
 </form>
 <p class="muted"><small>Para editar um plano existente, introduza o mesmo código e guarde as novas informações.</small></p>
@@ -103,7 +103,7 @@ async function loadBilling(){
  const [subsR,companiesR,vehiclesR,plansR,paymentsR]=await Promise.all([
   supabase.from('vehicle_subscriptions').select('id,company_id,vehicle_id,plan_code,monthly_price_kz,status,starts_at,expires_at').order('created_at',{ascending:false}),
   supabase.from('companies').select('id,name'),
-  supabase.from('Veículos').select('id,matricula,modelo'),
+  supabase.from('Veículos').select('id,matricula,modelo,company_id'),
   supabase.from('tracking_plans').select('code,name,monthly_price_kz,is_active').order('monthly_price_kz'),
   supabase.from('subscription_payments').select('id,company_id,subscription_id,amount_kz,months_paid,payment_method,status,submitted_at').order('submitted_at',{ascending:false})
  ]);
@@ -131,7 +131,7 @@ $('planForm').addEventListener('submit',async e=>{
  const code=$('planCode').value.trim().toLowerCase();
  const name=$('planName').value.trim();
  const monthly_price_kz=Number($('planPrice').value);
- const features=$('planFeatures').value.split(';').map(x=>x.trim()).filter(Boolean);
+ const features=$('planFeatures').value.split(/\\r?\\n|;/).map(x=>x.trim()).filter(Boolean);
  const is_active=$('planActive').checked;
  $('savePlanBtn').disabled=true;
  const {error}=await supabase.from('tracking_plans').upsert({code,name,monthly_price_kz,features,is_active},{onConflict:'code'});

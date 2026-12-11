@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Teste GPS — Audenia Tracking</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0b1220;--panel:#121e31;--accent:#16c7c0;--muted:#a9b8cc}
+    *{box-sizing:border-box}
+    body{margin:0;padding:22px;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:#f4f7fb}
+    main{max-width:620px;margin:0 auto}
+    h1{color:var(--accent);font-size:1.7rem;margin-bottom:6px}
+    p{line-height:1.5;color:var(--muted)}
+    .card{background:var(--panel);border:1px solid #26364e;border-radius:16px;padding:18px;margin:16px 0}
+    .status{font-weight:700;color:var(--accent)}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .value{font-size:1.05rem;font-weight:650;overflow-wrap:anywhere}
+    .label{font-size:.82rem;color:var(--muted);margin-bottom:5px}
+    button{border:0;border-radius:10px;padding:13px 16px;font-weight:700;font-size:1rem;margin:5px 6px 5px 0}
+    #start{background:var(--accent);color:#06201f}
+    #stop{background:#34445c;color:white}
+    .privacy{font-size:.9rem;border-left:3px solid var(--accent);padding-left:12px}
+    @media(max-width:420px){.grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Audenia Tracking</h1>
+  <p>Diagnóstico de GPS do telemóvel</p>
+  <section class="card">
+    <div id="status" class="status" role="status">Aguardando início do teste</div>
+    <p>Carrega em “Iniciar teste” e autoriza o Safari a aceder à localização.</p>
+    <button id="start" type="button">Iniciar teste</button>
+    <button id="stop" type="button" disabled>Parar teste</button>
+  </section>
+  <section class="card grid" aria-live="polite">
+    <div><div class="label">Latitude</div><div id="lat" class="value">—</div></div>
+    <div><div class="label">Longitude</div><div id="lon" class="value">—</div></div>
+    <div><div class="label">Precisão estimada</div><div id="accuracy" class="value">—</div></div>
+    <div><div class="label">Altitude</div><div id="altitude" class="value">—</div></div>
+    <div><div class="label">Velocidade reportada</div><div id="speed" class="value">—</div></div>
+    <div><div class="label">Última leitura</div><div id="time" class="value">—</div></div>
+  </section>
+  <section class="card">
+    <p class="privacy"><strong>Privacidade:</strong> este teste lê a localização no próprio Safari e mostra-a apenas nesta página. Não envia coordenadas para o Supabase, Traccar ou qualquer servidor, nem guarda histórico. Ao parar ou fechar a página, as leituras deixam de ser actualizadas.</p>
+  </section>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  let watchId = null;
+  function status(message){ $('status').textContent = message; }
+  function stop(){
+    if(watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = null;
+    $('start').disabled = false;
+    $('stop').disabled = true;
+    status('Teste parado.');
+  }
+  $('start').addEventListener('click', () => {
+    if(!('geolocation' in navigator)){ status('Este navegador não disponibiliza geolocalização.'); return; }
+    if(watchId !== null) return;
+    status('A pedir localização ao telemóvel…');
+    $('start').disabled = true;
+    $('stop').disabled = false;
+    watchId = navigator.geolocation.watchPosition(position => {
+      const c = position.coords;
+      $('lat').textContent = c.latitude.toFixed(6);
+      $('lon').textContent = c.longitude.toFixed(6);
+      $('accuracy').textContent = Math.round(c.accuracy) + ' m';
+      $('altitude').textContent = c.altitude == null ? 'Não disponível' : Math.round(c.altitude) + ' m';
+      $('speed').textContent = c.speed == null ? 'Não disponível' : (c.speed * 3.6).toFixed(1) + ' km/h';
+      $('time').textContent = new Date(position.timestamp).toLocaleTimeString('pt-PT');
+      status('Localização recebida com sucesso.');
+    }, error => {
+      const messages = {
+        1:'Permissão recusada. Autoriza a localização nas definições do Safari.',
+        2:'Localização indisponível. Vai para um local aberto e tenta novamente.',
+        3:'Tempo de espera esgotado. Tenta novamente.'
+      };
+      status(messages[error.code] || 'Não foi possível obter a localização.');
+      stop();
+    }, { enableHighAccuracy:true, maximumAge:0, timeout:30000 });
+  });
+  $('stop').addEventListener('click', stop);
+})();
+</script>
+</body>
+</html>

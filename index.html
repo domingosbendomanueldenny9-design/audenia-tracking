@@ -73,7 +73,9 @@ import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 const SUPABASE_URL='https://ykseorzdpqvivnlgydeh.supabase.co';
 const SUPABASE_KEY='sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF';
 const supabase=createClient(SUPABASE_URL,SUPABASE_KEY);
-let currentCompanyId=null;\nlet cachedPlans=[];\nlet cachedVehicles=[];
+let currentCompanyId=null;
+let cachedPlans=[];
+let cachedVehicles=[];
 const $=id=>document.getElementById(id);
 function message(text,type='ok'){const el=$('message');el.textContent=text;el.className='status '+type;}
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}

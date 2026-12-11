@@ -65,7 +65,18 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 </div>
 
 <div class="divider"></div>
-<section id="gpsMaintenanceSection">
+<section id="gpsMaintenanceSection" class="hidden">
+<h2>Relatório geral da frota GPS</h2>
+<p class="muted">Indicadores calculados exclusivamente a partir dos equipamentos e registos reais existentes. Os valores são actualizados ao consultar a manutenção.</p>
+<div class="grid" id="gpsFleetReportMetrics">
+<div class="card"><strong>Equipamentos registados</strong><h2 id="reportDevicesTotal">—</h2></div>
+<div class="card"><strong>Equipamentos activos</strong><h2 id="reportDevicesActive">—</h2></div>
+<div class="card"><strong>Avarias abertas</strong><h2 id="reportCasesOpen">—</h2></div>
+<div class="card"><strong>Reparações concluídas</strong><h2 id="reportCasesResolved">—</h2></div>
+<div class="card"><strong>Em manutenção</strong><h2 id="reportDevicesMaintenance">—</h2></div>
+<div class="card"><strong>Custo total registado</strong><h2 id="reportMaintenanceCost">—</h2></div>
+</div>
+<div class="divider"></div>
 <h2>Manutenção e reparação GPS</h2>
 <p class="muted">Área exclusiva da administração. Registe avarias, intervenções, custos e conclusão de reparações. Não existem registos fictícios.</p>
 <div id="gpsMaintenanceMessage" class="status hidden" role="status"></div>
@@ -183,11 +194,11 @@ function message(text,type='ok'){const el=$('message');el.textContent=text;el.cl
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
- hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);hide('fleetNav',true);
+ hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);hide('gpsMaintenanceSection',true);hide('fleetNav',true);
  hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
- hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);
+ hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('gpsMaintenanceSection',!adminRow);
  if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
@@ -499,6 +510,17 @@ async function loadGpsMaintenance(){
   maintenanceMessage(inv.data?.error||records.data?.error||'Não foi possível carregar a manutenção. '+(inv.error||records.error).message,'error');return;
  }
  const devices=inv.data?.devices||[],items=records.data?.items||[];gpsMaintenanceItems=items;
+ const openCount=items.filter(x=>['open','in_progress','waiting_parts'].includes(x.status)).length;
+ const resolvedCount=items.filter(x=>x.status==='resolved').length;
+ const activeCount=devices.filter(x=>x.is_active).length;
+ const maintenanceCount=items.filter(x=>['open','in_progress','waiting_parts'].includes(x.status)).length;
+ const totalCost=items.reduce((sum,x)=>sum+Number(x.total_cost_kz??x.cost_kz??0),0);
+ $('reportDevicesTotal').textContent=String(devices.length);
+ $('reportDevicesActive').textContent=String(activeCount);
+ $('reportCasesOpen').textContent=String(openCount);
+ $('reportCasesResolved').textContent=String(resolvedCount);
+ $('reportDevicesMaintenance').textContent=String(maintenanceCount);
+ $('reportMaintenanceCost').textContent=Number(totalCost).toLocaleString('pt-AO',{maximumFractionDigits:2})+' Kz';
  const deviceSelect=$('maintenanceDevice'),oldDevice=deviceSelect.value;deviceSelect.replaceChildren(new Option('Seleccione o equipamento',''));
  devices.forEach(d=>deviceSelect.add(new Option('••••'+(d.imei_suffix||'----')+' · '+(d.vehicle_label||'Veículo'),d.id)));
  if(devices.some(d=>d.id===oldDevice))deviceSelect.value=oldDevice;

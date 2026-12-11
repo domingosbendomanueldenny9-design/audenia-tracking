@@ -130,6 +130,20 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 </div>
 </section>
 
+<section class="card hidden" id="companyManagementSection">
+<h2>Gestão de empresas e clientes</h2>
+<p class="muted">Consulta administrativa das empresas, membros, frota, equipamentos GPS e mensalidades. Esta área não altera dados.</p>
+<div id="companyManagementMessage" class="status hidden" role="status"></div>
+<div class="actions"><button type="button" id="companyManagementRefresh">Actualizar empresas</button><span id="companyManagementCount" class="muted">A carregar...</span></div>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Clientes / membros</th><th>Veículos</th><th>GPS registados</th><th>GPS activos</th><th>Mensalidades</th><th>Criada em</th></tr></thead><tbody id="companyManagementRows"><tr><td colspan="7">A carregar...</td></tr></tbody></table></div>
+<div id="companyDetailPanel" class="card hidden" style="background:#f5f9fa">
+<h3 id="companyDetailTitle">Detalhes da empresa</h3>
+<p id="companyDetailSummary" class="muted"></p>
+<h4>Membros e funções</h4><div class="table-wrap"><table><thead><tr><th>Utilizador</th><th>Função</th><th>Associado em</th></tr></thead><tbody id="companyMembersRows"></tbody></table></div>
+<h4>Frota e equipamentos</h4><div class="table-wrap"><table><thead><tr><th>Veículo</th><th>Modelo</th><th>GPS</th><th>Estado</th><th>Plano</th><th>Mensalidade</th></tr></thead><tbody id="companyVehiclesRows"></tbody></table></div>
+<button type="button" class="secondary" id="companyDetailClose">Fechar detalhes</button>
+</div>
+</section>
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
 <div class="card hidden" id="profileCard"><h2>A minha sessão</h2><p id="userEmail" class="muted"></p><p id="companyLabel"></p><button id="logoutBtn" class="secondary">Terminar sessão</button></div>
 </section>
@@ -212,8 +226,8 @@ async function refresh(){
  hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
- hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('gpsMaintenanceSection',!adminRow);
- if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}
+ hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
+ if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id);
@@ -629,6 +643,42 @@ $('maintenanceReportExport').addEventListener('click',()=>{
 });
 
 $('gpsMaintenanceRefresh').addEventListener('click',loadGpsMaintenance);
+
+
+let companyManagementItems=[];
+function companyMgmtMessage(t,error=false){const e=$('companyManagementMessage');e.textContent=t;e.className='status '+(error?'error':'ok');}
+async function loadCompanyManagement(){
+ const {data,error}=await supabase.functions.invoke('list-company-management',{body:{}});
+ if(error||data?.error){companyMgmtMessage(data?.error||error.message,true);$('companyManagementCount').textContent='Não foi possível carregar';return;}
+ companyManagementItems=data.items||[];$('companyManagementCount').textContent=companyManagementItems.length+' empresa(s)';
+ const body=$('companyManagementRows');body.replaceChildren();
+ if(!companyManagementItems.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem empresas registadas.';tr.appendChild(td);body.appendChild(tr);}
+ companyManagementItems.forEach(c=>{
+  const tr=document.createElement('tr');
+  [c.name,c.member_count,c.vehicle_count,c.gps_count,c.gps_active_count,c.subscriptions.length,c.created_at?new Date(c.created_at).toLocaleDateString('pt-AO'):'—'].forEach(v=>cell(tr,v));
+  const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Ver detalhes';btn.addEventListener('click',()=>showCompanyManagementDetails(c.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+ });
+ companyMgmtMessage('Dados actualizados. Esta consulta não modifica empresas nem clientes.');
+}
+function showCompanyManagementDetails(id){
+ const c=companyManagementItems.find(x=>x.id===id);if(!c)return;
+ $('companyDetailTitle').textContent=c.name;
+ $('companyDetailSummary').textContent='Criada em '+(c.created_at?new Date(c.created_at).toLocaleString('pt-AO'):'—')+' · '+c.member_count+' membro(s) · '+c.vehicle_count+' veículo(s) · '+c.gps_count+' equipamento(s) GPS';
+ const mb=$('companyMembersRows');mb.replaceChildren();
+ if(!c.members.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=3;td.textContent='Sem membros associados.';tr.appendChild(td);mb.appendChild(tr);}
+ c.members.forEach(m=>{const tr=document.createElement('tr');[m.user_id,m.role,m.created_at?new Date(m.created_at).toLocaleDateString('pt-AO'):'—'].forEach(v=>cell(tr,v));mb.appendChild(tr);});
+ const vb=$('companyVehiclesRows');vb.replaceChildren();
+ if(!c.vehicles.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=6;td.textContent='Sem veículos registados.';tr.appendChild(td);vb.appendChild(tr);}
+ c.vehicles.forEach(v=>{
+  const d=(c.gps_devices||[]).find(x=>x.vehicle_id===v.id),sub=c.subscriptions.find(x=>x.vehicle_id===v.id);
+  const tr=document.createElement('tr');
+  [v.matricula||'—',v.modelo||'—',d?'Registado':'Sem GPS',d?(d.operational_status|| (d.is_active?'Activo':'Inactivo')):'—',sub?.plan_code||'Sem plano',sub?.status||'—'].forEach(x=>cell(tr,x));
+  vb.appendChild(tr);
+ });
+ $('companyDetailPanel').classList.remove('hidden');$('companyDetailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('companyManagementRefresh').addEventListener('click',loadCompanyManagement);
+$('companyDetailClose').addEventListener('click',()=>$('companyDetailPanel').classList.add('hidden'));
 
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){message('Não foi possível entrar: '+error.message,'error');return;}message('Sessão iniciada com sucesso.');await refresh();});
 $('inviteForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('clientEmail').value.trim(),company_name=$('clientCompany').value.trim();$('inviteBtn').disabled=true;const {data,error}=await supabase.functions.invoke('create-client-account',{body:{email,company_name}});$('inviteBtn').disabled=false;if(error){message('Não foi possível criar a conta: '+error.message,'error');return;}if(data?.error){message(data.error,'error');return;}$('inviteForm').reset();message('Convite enviado para '+email+'. O cliente deverá abrir o e-mail para definir a palavra-passe.');});

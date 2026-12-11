@@ -85,7 +85,7 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div><label for="telefone">Telefone</label><input id="telefone" type="tel" placeholder="+244..."></div>
 <div style="align-self:end"><button type="submit">Guardar veículo</button></div>
 </form></section>
-<section class="card hidden" id="vehiclesCard"><h2>Veículos registados</h2><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
+<section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
 <section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
 <section class="card"><h2>Sobre o rastreamento GPS</h2><p class="muted">Esta versão permite entrar com acesso fornecido pela Audenia e registar veículos na empresa associada. Para mostrar posições num mapa, percursos, alertas e relatórios em tempo real, será necessário ligar os equipamentos GPS compatíveis e receber os dados do servidor/protocolo do dispositivo.</p></section>
 </main>
@@ -262,6 +262,7 @@ async function loadGpsMap(){
  box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';
 }
 $('refreshGpsMap').addEventListener('click',loadGpsMap);
+$('refreshVehicles').addEventListener('click',loadVehicles);
 async function loadVehicles(){
  const {data,error}=await supabase.from('Veículos').select('id,matricula,modelo,imei,Proprietária,Telefone').eq('company_id',currentCompanyId).order('id',{ascending:false});
  if(error){message('Erro ao carregar veículos: '+error.message,'error');return;}
@@ -280,8 +281,11 @@ async function loadVehicles(){
   if(!device)return 'GPS não configurado';
   if(!device.is_active)return 'Dispositivo desactivado';
   if(!device.last_seen_at)return 'A aguardar primeiro sinal';
-  const age=Date.now()-new Date(device.last_seen_at).getTime();
-  return age<=15*60*1000?'Online':'Sem comunicação recente';
+  const seen=new Date(device.last_seen_at);
+  if(Number.isNaN(seen.getTime()))return 'Data de comunicação inválida';
+  const age=Date.now()-seen.getTime();
+  const stamp=new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(seen);
+  return (age<=15*60*1000?'Online':'Sem comunicação recente')+' · '+stamp;
  }
  const body=$('vehicleRows');body.replaceChildren();
  (data||[]).forEach(v=>{const tr=document.createElement('tr');[v.matricula,v.modelo,v.imei,gpsStatus(v.id),v.Proprietária,v.Telefone].forEach(val=>{const td=document.createElement('td');td.textContent=val||'—';tr.appendChild(td);});

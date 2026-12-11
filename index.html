@@ -390,7 +390,7 @@ async function loadGpsInventory(){
  }
  const history=data?.history||[];
  historyCount.textContent=String(history.length)+' instalação(ões) no histórico';
- if(!history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem instalações registadas.';tr.appendChild(td);historyBody.appendChild(tr);}
+ if(!history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Ainda não existem instalações registadas.';tr.appendChild(td);historyBody.appendChild(tr);}
  history.forEach(a=>{
   const tr=document.createElement('tr');
   const state=a.removed_at?'Removido: '+dateLabel(a.removed_at):'Instalação actual';

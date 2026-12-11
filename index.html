@@ -46,11 +46,11 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div><label for="clientPaymentSubscription">Mensalidade / veículo</label><select id="clientPaymentSubscription" required><option value="">A carregar mensalidades...</option></select></div>
 <div><label for="clientPaymentMonths">Meses a pagar</label><input id="clientPaymentMonths" type="number" min="1" max="24" value="1" required></div>
 <div><label for="clientPaymentMethod">Método de pagamento</label><select id="clientPaymentMethod" required><option value="">Seleccione</option><option value="Transferência bancária">Transferência bancária</option><option value="Depósito">Depósito</option><option value="Multicaixa Express">Multicaixa Express</option><option value="Numerário">Numerário</option><option value="Outro">Outro</option></select></div>
-<div><label for="clientPaymentReference">Referência / observação</label><input id="clientPaymentReference" placeholder="Referência da transferência"></div>
+<div><label for="clientPaymentReference">Referência / observação</label><input id="clientPaymentReference" required placeholder="N.º da operação / referência"></div>
 <div><label for="clientPaymentProof">Link do comprovativo (opcional)</label><input id="clientPaymentProof" type="url" placeholder="https://..."></div>
 <div><button type="submit" id="submitClientPaymentBtn">Enviar pagamento para análise</button></div>
 </form>
-<h3>Histórico dos meus pagamentos</h3><div class="table-wrap"><table><thead><tr><th>Valor</th><th>Meses</th><th>Método</th><th>Estado</th><th>Data</th><th>Observação Audenia</th></tr></thead><tbody id="clientPaymentRows"></tbody></table></div><p id="emptyClientPayments" class="muted hidden">Ainda não submeteu pagamentos.</p>
+<h3>Histórico dos meus pagamentos</h3><div class="table-wrap"><table><thead><tr><th>Valor</th><th>Meses</th><th>Método</th><th>Referência</th><th>Estado</th><th>Data</th><th>Observação Audenia</th></tr></thead><tbody id="clientPaymentRows"></tbody></table></div><p id="emptyClientPayments" class="muted hidden">Ainda não submeteu pagamentos.</p>
 </section>
 <section class="card hidden" id="billingSection">
 <h2 id="mensalidades">Mensalidades Audenia</h2>
@@ -75,7 +75,7 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div><button type="submit" id="saveSubscriptionBtn">Guardar mensalidade</button></div>
 </form>
 <h3>Mensalidades por veículo</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>Plano</th><th>Valor mensal</th><th>Estado</th><th>Início</th><th>Vencimento</th></tr></thead><tbody id="subscriptionRows"></tbody></table></div><p id="emptySubscriptions" class="muted hidden">Ainda não existem mensalidades registadas.</p>
-<h3>Pagamentos submetidos</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor</th><th>Meses</th><th>Método</th><th>Estado</th><th>Data</th><th>Acção</th></tr></thead><tbody id="paymentRows"></tbody></table></div><p id="emptyPayments" class="muted hidden">Ainda não existem pagamentos registados.</p>
+<h3>Pagamentos submetidos</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor</th><th>Meses</th><th>Método</th><th>Referência</th><th>Estado</th><th>Data</th><th>Acção</th></tr></thead><tbody id="paymentRows"></tbody></table></div><p id="emptyPayments" class="muted hidden">Ainda não existem pagamentos registados.</p>
 </section>
 <section class="card hidden" id="fleetSection"><h2 id="frota">Registar veículo</h2><form id="vehicleForm" class="grid">
 <div><label for="matricula">Matrícula</label><input id="matricula" required placeholder="Ex.: LD-00-00-AA"></div>
@@ -129,7 +129,7 @@ async function loadBilling(){
   supabase.from('companies').select('id,name'),
   supabase.from('Veículos').select('id,matricula,modelo,company_id'),
   supabase.from('tracking_plans').select('code,name,monthly_price_kz,features,is_active').order('monthly_price_kz'),
-  supabase.from('subscription_payments').select('id,company_id,subscription_id,amount_kz,months_paid,payment_method,status,submitted_at').order('submitted_at',{ascending:false})
+  supabase.from('subscription_payments').select('id,company_id,subscription_id,amount_kz,months_paid,payment_method,payment_reference,status,submitted_at').order('submitted_at',{ascending:false})
  ]);
  const failed=[subsR,companiesR,vehiclesR,plansR,paymentsR].find(x=>x.error);
  if(failed){box.textContent='Não foi possível carregar toda a área de mensalidades: '+failed.error.message;box.className='status error';return;}
@@ -147,7 +147,7 @@ async function loadBilling(){
  (subsR.data||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,companies.get(s.company_id)||'—');cell(tr,vehicles.get(s.vehicle_id)||'—');cell(tr,plans.get(s.plan_code)||s.plan_code);cell(tr,kz(s.monthly_price_kz));cell(tr,s.status);cell(tr,dateLabel(s.starts_at));cell(tr,dateLabel(s.expires_at));subBody.appendChild(tr);});
  $('emptySubscriptions').classList.toggle('hidden',!!(subsR.data||[]).length);
  const payBody=$('paymentRows');payBody.replaceChildren();
- (paymentsR.data||[]).forEach(p=>{const tr=document.createElement('tr');cell(tr,companies.get(p.company_id)||'—');cell(tr,kz(p.amount_kz));cell(tr,p.months_paid);cell(tr,p.payment_method);cell(tr,p.status);cell(tr,dateLabel(p.submitted_at));const action=document.createElement('td');if(p.status==='pending'){const approve=document.createElement('button');approve.type='button';approve.textContent='Confirmar';approve.addEventListener('click',()=>reviewPayment(p.id,'confirmed'));const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Rejeitar';reject.addEventListener('click',()=>reviewPayment(p.id,'rejected'));action.append(approve,reject);}else{action.textContent='Revisto';}tr.appendChild(action);payBody.appendChild(tr);});
+ (paymentsR.data||[]).forEach(p=>{const tr=document.createElement('tr');cell(tr,companies.get(p.company_id)||'—');cell(tr,kz(p.amount_kz));cell(tr,p.months_paid);cell(tr,p.payment_method);cell(tr,p.payment_reference||'—');cell(tr,p.status);cell(tr,dateLabel(p.submitted_at));const action=document.createElement('td');if(p.status==='pending'){const approve=document.createElement('button');approve.type='button';approve.textContent='Confirmar';approve.addEventListener('click',()=>reviewPayment(p.id,'confirmed'));const reject=document.createElement('button');reject.type='button';reject.className='secondary';reject.textContent='Rejeitar';reject.addEventListener('click',()=>reviewPayment(p.id,'rejected'));action.append(approve,reject);}else{action.textContent='Revisto';}tr.appendChild(action);payBody.appendChild(tr);});
  $('emptyPayments').classList.toggle('hidden',!!(paymentsR.data||[]).length);
 }
 $('planForm').addEventListener('submit',async e=>{
@@ -197,7 +197,7 @@ async function loadClientPayments(){
  const msg=$('clientPaymentMessage');msg.className='status hidden';msg.textContent='';
  const [subs,pays]=await Promise.all([
   supabase.from('vehicle_subscriptions').select('id,vehicle_id,plan_code,monthly_price_kz,status,expires_at').eq('company_id',currentCompanyId).order('created_at',{ascending:false}),
-  supabase.from('subscription_payments').select('id,amount_kz,months_paid,payment_method,status,submitted_at,admin_note').eq('company_id',currentCompanyId).order('submitted_at',{ascending:false})
+  supabase.from('subscription_payments').select('id,amount_kz,months_paid,payment_method,payment_reference,status,submitted_at,admin_note').eq('company_id',currentCompanyId).order('submitted_at',{ascending:false})
  ]);
  if(subs.error||pays.error){msg.textContent='Não foi possível carregar pagamentos: '+(subs.error||pays.error).message;msg.className='status error';return;}
  const vehicleIds=[...new Set((subs.data||[]).map(s=>s.vehicle_id))];
@@ -206,7 +206,7 @@ async function loadClientPayments(){
  const select=$('clientPaymentSubscription');select.replaceChildren(new Option('Seleccione a mensalidade',''));
  (subs.data||[]).forEach(s=>select.add(new Option((vehicleNames.get(s.vehicle_id)||'Veículo')+' — '+s.plan_code+' — '+kz(s.monthly_price_kz)+'/mês',s.id)));
  const body=$('clientPaymentRows');body.replaceChildren();
- (pays.data||[]).forEach(p=>{const tr=document.createElement('tr');cell(tr,kz(p.amount_kz));cell(tr,p.months_paid);cell(tr,p.payment_method||'—');cell(tr,p.status);cell(tr,dateLabel(p.submitted_at));cell(tr,p.admin_note||'—');body.appendChild(tr);});
+ (pays.data||[]).forEach(p=>{const tr=document.createElement('tr');cell(tr,kz(p.amount_kz));cell(tr,p.months_paid);cell(tr,p.payment_method||'—');cell(tr,p.payment_reference||'—');cell(tr,p.status);cell(tr,dateLabel(p.submitted_at));cell(tr,p.admin_note||'—');body.appendChild(tr);});
  $('emptyClientPayments').classList.toggle('hidden',!!(pays.data||[]).length);
 }
 $('clientPaymentForm').addEventListener('submit',async e=>{

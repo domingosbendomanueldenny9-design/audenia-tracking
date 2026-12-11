@@ -28,6 +28,19 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div class="card" id="authCard"><h2>Aceder à plataforma</h2><p class="muted">Entre com os dados de acesso fornecidos pela Audenia.</p>
 <form id="authForm"><label for="email">E-mail</label><input id="email" type="email" autocomplete="email" required placeholder="nome@exemplo.com"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" minlength="6" required placeholder="Mínimo 6 caracteres"><div class="actions"><button type="submit" id="loginBtn">Entrar</button></div></form>
 <p><small>Não existe registo público. Para obter acesso, contacte a administração Audenia.</small></p></div>
+<div class="card hidden" id="gpsAdminCard">
+<h2>Registar equipamento GPS</h2>
+<p class="muted">Área exclusiva da administração Audenia. Associe o IMEI ao veículo correcto. O cliente não tem acesso a este registo.</p>
+<div id="gpsAdminMessage" class="status hidden"></div>
+<form id="gpsAdminForm" class="grid">
+<div><label for="gpsAdminCompany">Empresa</label><select id="gpsAdminCompany" required><option value="">A carregar empresas...</option></select></div>
+<div><label for="gpsAdminVehicle">Veículo</label><select id="gpsAdminVehicle" required><option value="">Seleccione primeiro a empresa</option></select></div>
+<div><label for="gpsAdminImei">IMEI do equipamento</label><input id="gpsAdminImei" inputmode="numeric" pattern="[0-9]{14,16}" minlength="14" maxlength="16" required placeholder="14 a 16 algarismos"></div>
+<div><label for="gpsAdminModel">Modelo do GPS</label><input id="gpsAdminModel" maxlength="80" placeholder="Ex.: C32 / outro modelo"></div>
+<div><label for="gpsAdminProtocol">Protocolo</label><select id="gpsAdminProtocol"><option value="auto">Automático</option><option value="gt06">GT06</option><option value="h02">H02</option><option value="tk103">TK103</option><option value="osmand">OsmAnd</option></select></div>
+<div><button type="submit" id="gpsAdminSave">Registar equipamento</button></div>
+</form>
+</div>
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
 <div class="card hidden" id="profileCard"><h2>A minha sessão</h2><p id="userEmail" class="muted"></p><p id="companyLabel"></p><button id="logoutBtn" class="secondary">Terminar sessão</button></div>
 </section>
@@ -107,7 +120,7 @@ function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
  hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);
- hide('adminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
+ hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
  hide('adminCard',!adminRow);
@@ -292,6 +305,40 @@ async function loadVehicles(){
  const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});
  $('emptyVehicles').classList.toggle('hidden',!!(data&&data.length));
 }
+let gpsAdminVehicles=[];
+async function loadGpsAdminOptions(){
+ const msg=$('gpsAdminMessage');msg.className='status hidden';msg.textContent='';
+ const [companiesR,vehiclesR]=await Promise.all([
+  supabase.from('companies').select('id,name').order('name'),
+  supabase.from('Veículos').select('id,company_id,matricula,modelo').order('id',{ascending:false})
+ ]);
+ const company=$('gpsAdminCompany');company.replaceChildren();
+ if(companiesR.error||vehiclesR.error){msg.textContent='Não foi possível carregar empresas e veículos para registo.';msg.className='status error';return;}
+ (companiesR.data||[]).forEach(c=>{const o=document.createElement('option');o.value=c.id;o.textContent=c.name;company.appendChild(o);});
+ gpsAdminVehicles=vehiclesR.data||[];
+ updateGpsAdminVehicles();
+}
+function updateGpsAdminVehicles(){
+ const companyId=$('gpsAdminCompany').value;const vehicle=$('gpsAdminVehicle');vehicle.replaceChildren();
+ const matches=gpsAdminVehicles.filter(v=>v.company_id===companyId);
+ const first=document.createElement('option');first.value='';first.textContent=matches.length?'Seleccione o veículo':'Não existem veículos nesta empresa';vehicle.appendChild(first);
+ matches.forEach(v=>{const o=document.createElement('option');o.value=String(v.id);o.textContent=[v.matricula,v.modelo].filter(Boolean).join(' · ')||('Veículo #'+v.id);vehicle.appendChild(o);});
+}
+$('gpsAdminCompany').addEventListener('change',updateGpsAdminVehicles);
+$('gpsAdminForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('gpsAdminSave'),msg=$('gpsAdminMessage');
+ btn.disabled=true;msg.textContent='A validar e registar o equipamento...';msg.className='status';
+ const {data,error}=await supabase.functions.invoke('register-gps-device',{body:{
+  company_id:$('gpsAdminCompany').value,vehicle_id:$('gpsAdminVehicle').value,
+  imei:$('gpsAdminImei').value.trim(),model:$('gpsAdminModel').value.trim(),
+  protocol:$('gpsAdminProtocol').value
+ }});
+ btn.disabled=false;
+ if(error||data?.error){msg.textContent=data?.error||('Não foi possível registar: '+error.message);msg.className='status error';return;}
+ $('gpsAdminForm').reset();updateGpsAdminVehicles();
+ msg.textContent='Equipamento registado. Estado inicial: A aguardar primeiro sinal.';msg.className='status ok';
+ if(currentCompanyId)await loadVehicles();
+});
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){message('Não foi possível entrar: '+error.message,'error');return;}message('Sessão iniciada com sucesso.');await refresh();});
 $('inviteForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('clientEmail').value.trim(),company_name=$('clientCompany').value.trim();$('inviteBtn').disabled=true;const {data,error}=await supabase.functions.invoke('create-client-account',{body:{email,company_name}});$('inviteBtn').disabled=false;if(error){message('Não foi possível criar a conta: '+error.message,'error');return;}if(data?.error){message(data.error,'error');return;}$('inviteForm').reset();message('Convite enviado para '+email+'. O cliente deverá abrir o e-mail para definir a palavra-passe.');});
 $('vehicleForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentCompanyId){message('A sua conta ainda não tem empresa associada.','error');return;}const row={matricula:$('matricula').value.trim(),modelo:$('modelo').value.trim()||null,imei:$('imei').value.trim()||null,'Proprietária':$('proprietaria').value.trim()||null,'Telefone':$('telefone').value.trim()||null,company_id:currentCompanyId};const {error}=await supabase.from('Veículos').insert(row);if(error){message('Erro ao guardar veículo: '+error.message,'error');return;}$('vehicleForm').reset();message('Veículo guardado com sucesso.');await loadVehicles();});

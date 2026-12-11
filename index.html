@@ -182,7 +182,7 @@ async function refresh(){
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
  hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);
- if(adminRow)await loadGpsAdminOptions();
+ if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id);

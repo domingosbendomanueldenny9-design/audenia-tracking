@@ -60,7 +60,7 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <h2>Histórico de instalações e substituições</h2>
 <p class="muted">Consulta administrativa das instalações actuais e anteriores. Os registos encerrados permanecem guardados para auditoria.</p>
 <div class="actions"><span id="gpsHistoryCount" class="muted">A carregar histórico...</span></div>
-<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Instalado em</th><th>Removido em</th><th>Observação</th></tr></thead><tbody id="gpsHistoryRows"><tr><td colspan="7">A carregar histórico...</td></tr></tbody></table></div>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Instalado em</th><th>Removido em</th><th>Observação</th><th>Operação</th></tr></thead><tbody id="gpsHistoryRows"><tr><td colspan="7">A carregar histórico...</td></tr></tbody></table></div>
 
 </div>
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
@@ -355,6 +355,16 @@ $('gpsDeviceStatusSave').addEventListener('click',async()=>{
  box.textContent='Estado actualizado e alteração registada no histórico.';box.className='status ok';
  await loadGpsInventory();
 });
+async function removeGpsAssignment(assignmentId,vehicleLabel,imeiSuffix){
+ const note=window.prompt('Indique o motivo da retirada do GPS do veículo '+(vehicleLabel||'')+' (obrigatório):');
+ if(note===null)return;
+ if(note.trim().length<3){window.alert('O motivo deve ter pelo menos 3 caracteres.');return;}
+ const {data,error}=await supabase.functions.invoke('manage-gps-device',{body:{action:'remove_assignment',assignment_id:assignmentId,note:note.trim()}});
+ if(error||data?.error){window.alert(data?.error||('Não foi possível retirar o GPS: '+error.message));return;}
+ window.alert('GPS retirado com sucesso. O equipamento ficou disponível e o histórico foi preservado.');
+ await loadGpsInventory();
+ if(currentCompanyId)await loadVehicles();
+}
 async function loadGpsInventory(){
  const msg=$('gpsInventoryMessage'),body=$('gpsInventoryRows'),count=$('gpsInventoryCount');
  const historyBody=$('gpsHistoryRows'),historyCount=$('gpsHistoryCount');
@@ -386,6 +396,13 @@ async function loadGpsInventory(){
   const state=a.removed_at?'Removido: '+dateLabel(a.removed_at):'Instalação actual';
   const note=[a.installation_note,a.removal_note].filter(Boolean).join(' / ')||'—';
   [a.company_name,a.vehicle_label,a.imei_suffix?'••••••••••'+a.imei_suffix:'—',[a.model,a.protocol].filter(Boolean).join(' · ')||'—',dateLabel(a.installed_at),state,note].forEach(v=>cell(tr,v));
+  const action=document.createElement('td');
+  if(!a.removed_at){
+   const btn=document.createElement('button');btn.type='button';btn.className='danger';btn.textContent='Retirar GPS';
+   btn.addEventListener('click',()=>removeGpsAssignment(a.id,a.vehicle_label,a.imei_suffix));
+   action.appendChild(btn);
+  }else{action.textContent='—';}
+  tr.appendChild(action);
   historyBody.appendChild(tr);
  });
 }

@@ -130,6 +130,24 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 </div>
 </section>
 
+<section class="card hidden" id="clientManagementSection">
+<h2>Gestão de clientes</h2>
+<p class="muted">Pesquisa e consulta de contas associadas a empresas, com estado da conta e histórico de pagamentos. Área exclusiva da administração Audenia.</p>
+<div id="clientManagementMessage" class="status hidden" role="status"></div>
+<div class="grid">
+<div><label for="clientSearch">Pesquisar cliente por nome, e-mail ou telefone</label><input id="clientSearch" type="search" placeholder="Escreva para pesquisar"></div>
+<div><label for="clientCompanyFilter">Empresa</label><select id="clientCompanyFilter"><option value="">Todas as empresas</option></select></div>
+<div><label for="clientStatusFilter">Estado da conta</label><select id="clientStatusFilter"><option value="">Todos os estados</option><option>Verificada</option><option>Por verificar</option><option>Bloqueada</option><option>Conta Auth não encontrada</option></select></div>
+</div>
+<div class="actions"><button type="button" id="clientManagementRefresh">Actualizar clientes</button><span id="clientManagementCount" class="muted">A carregar...</span></div>
+<div class="table-wrap"><table><thead><tr><th>Cliente</th><th>E-mail</th><th>Telefone</th><th>Empresa</th><th>Função</th><th>Estado</th><th>Pagamentos</th><th>Registado em</th><th>Detalhes</th></tr></thead><tbody id="clientManagementRows"><tr><td colspan="9">A carregar...</td></tr></tbody></table></div>
+<div id="clientDetailPanel" class="card hidden" style="background:#f5f9fa">
+<h3 id="clientDetailTitle">Ficha do cliente</h3><p id="clientDetailSummary" class="muted"></p>
+<h4>Histórico de pagamentos submetidos</h4>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor (Kz)</th><th>Meses</th><th>Método</th><th>Estado</th><th>Submetido em</th><th>Revisto em</th></tr></thead><tbody id="clientPaymentHistoryRows"></tbody></table></div>
+<button type="button" class="secondary" id="clientDetailClose">Fechar ficha</button>
+</div>
+</section>
 <section class="card hidden" id="companyManagementSection">
 <h2>Gestão de empresas e clientes</h2>
 <p class="muted">Consulta administrativa das empresas, membros, frota, equipamentos GPS e mensalidades. Esta área não altera dados.</p>
@@ -226,8 +244,8 @@ async function refresh(){
  hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
- hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
- if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}
+ hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('clientManagementSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
+ if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}if(adminRow){await loadClientManagement();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id);
@@ -644,6 +662,55 @@ $('maintenanceReportExport').addEventListener('click',()=>{
 
 $('gpsMaintenanceRefresh').addEventListener('click',loadGpsMaintenance);
 
+
+
+let clientManagementItems=[];
+function clientMgmtMessage(t,error=false){const e=$('clientManagementMessage');e.textContent=t;e.className='status '+(error?'error':'ok');}
+async function loadClientManagement(){
+ const {data,error}=await supabase.functions.invoke('list-client-management',{body:{}});
+ if(error||data?.error){clientMgmtMessage(data?.error||error.message,true);$('clientManagementCount').textContent='Não foi possível carregar';return;}
+ clientManagementItems=data.items||[];
+ const companySelect=$('clientCompanyFilter'),old=companySelect.value,companies=new Map();
+ clientManagementItems.forEach(x=>companies.set(x.company_id,x.company_name));
+ companySelect.replaceChildren(new Option('Todas as empresas',''));
+ [...companies.entries()].sort((a,b)=>a[1].localeCompare(b[1],'pt')).forEach(([id,name])=>companySelect.add(new Option(name,id)));
+ if(companies.has(old))companySelect.value=old;
+ renderClientManagement();
+ clientMgmtMessage('Clientes actualizados. Consulta sem alterações aos dados.');
+}
+function renderClientManagement(){
+ const term=$('clientSearch').value.trim().toLocaleLowerCase('pt'),company=$('clientCompanyFilter').value,status=$('clientStatusFilter').value;
+ const items=clientManagementItems.filter(x=>{
+  const hay=[x.display_name,x.email,x.phone,x.company_name].filter(Boolean).join(' ').toLocaleLowerCase('pt');
+  return (!term||hay.includes(term))&&(!company||x.company_id===company)&&(!status||x.account_status===status);
+ });
+ $('clientManagementCount').textContent=items.length+' de '+clientManagementItems.length+' cliente(s)';
+ const body=$('clientManagementRows');body.replaceChildren();
+ if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=9;td.textContent='Nenhum cliente corresponde aos filtros.';tr.appendChild(td);body.appendChild(tr);}
+ items.forEach(x=>{
+  const tr=document.createElement('tr');
+  [x.display_name||'—',x.email||'—',x.phone||'—',x.company_name,x.membership_role,x.account_status,x.payment_count,x.created_at?new Date(x.created_at).toLocaleDateString('pt-AO'):'—'].forEach(v=>cell(tr,v));
+  const td=document.createElement('td'),btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Ver ficha';btn.addEventListener('click',()=>showClientManagementDetails(x.user_id,x.company_id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+ });
+}
+function showClientManagementDetails(userId,companyId){
+ const x=clientManagementItems.find(v=>v.user_id===userId&&v.company_id===companyId);if(!x)return;
+ $('clientDetailTitle').textContent=x.display_name||x.email||'Cliente';
+ $('clientDetailSummary').textContent=(x.email||'Sem e-mail')+' · '+(x.phone||'Sem telefone')+' · '+x.company_name+' · Função: '+x.membership_role+' · Estado: '+x.account_status;
+ const body=$('clientPaymentHistoryRows');body.replaceChildren();
+ if(!x.payment_history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Não existem pagamentos submetidos por este cliente.';tr.appendChild(td);body.appendChild(tr);}
+ x.payment_history.forEach(p=>{
+  const tr=document.createElement('tr');
+  [p.company_name,Number(p.amount_kz||0).toLocaleString('pt-AO'),p.months_paid,p.payment_method,p.status,p.submitted_at?new Date(p.submitted_at).toLocaleDateString('pt-AO'):'—',p.reviewed_at?new Date(p.reviewed_at).toLocaleDateString('pt-AO'):'—'].forEach(v=>cell(tr,v));
+  body.appendChild(tr);
+ });
+ $('clientDetailPanel').classList.remove('hidden');$('clientDetailPanel').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('clientManagementRefresh').addEventListener('click',loadClientManagement);
+$('clientSearch').addEventListener('input',renderClientManagement);
+$('clientCompanyFilter').addEventListener('change',renderClientManagement);
+$('clientStatusFilter').addEventListener('change',renderClientManagement);
+$('clientDetailClose').addEventListener('click',()=>$('clientDetailPanel').classList.add('hidden'));
 
 let companyManagementItems=[];
 function companyMgmtMessage(t,error=false){const e=$('companyManagementMessage');e.textContent=t;e.className='status '+(error?'error':'ok');}

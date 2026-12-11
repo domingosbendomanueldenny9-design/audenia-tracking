@@ -40,6 +40,13 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div><label for="gpsAdminProtocol">Protocolo</label><select id="gpsAdminProtocol"><option value="auto">Automático</option><option value="gt06">GT06</option><option value="h02">H02</option><option value="tk103">TK103</option><option value="osmand">OsmAnd</option></select></div>
 <div><button type="submit" id="gpsAdminSave">Registar equipamento</button></div>
 </form>
+<div class="divider"></div>
+<h2>Inventário de equipamentos GPS</h2>
+<p class="muted">Consulta exclusiva da administração. Os IMEI são apresentados parcialmente ocultos. Nenhum equipamento ou histórico será alterado nesta área.</p>
+<div class="actions"><button type="button" class="secondary" id="gpsInventoryRefresh">Actualizar inventário</button><span id="gpsInventoryCount" class="muted">A carregar...</span></div>
+<div id="gpsInventoryMessage" class="status hidden" role="status"></div>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="7">A carregar inventário...</td></tr></tbody></table></div>
+
 </div>
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
 <div class="card hidden" id="profileCard"><h2>A minha sessão</h2><p id="userEmail" class="muted"></p><p id="companyLabel"></p><button id="logoutBtn" class="secondary">Terminar sessão</button></div>
@@ -306,6 +313,27 @@ async function loadVehicles(){
  const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});
  $('emptyVehicles').classList.toggle('hidden',!!(data&&data.length));
 }
+
+async function loadGpsInventory(){
+ const msg=$('gpsInventoryMessage'),body=$('gpsInventoryRows'),count=$('gpsInventoryCount');
+ msg.className='status hidden';msg.textContent='';body.replaceChildren();count.textContent='A carregar...';
+ const {data,error}=await supabase.functions.invoke('list-gps-devices',{body:{}});
+ if(error||data?.error){
+  msg.textContent=data?.error||('Não foi possível consultar o inventário: '+error.message);
+  msg.className='status error';count.textContent='';return;
+ }
+ const devices=data?.devices||[];
+ count.textContent=String(devices.length)+' equipamento(s)';
+ if(!devices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem equipamentos GPS registados.';tr.appendChild(td);body.appendChild(tr);return;}
+ const now=Date.now();
+ devices.forEach(d=>{
+  const tr=document.createElement('tr');
+  const state=!d.is_active?'Desactivado':!d.last_seen_at?'A aguardar primeiro sinal':(now-new Date(d.last_seen_at).getTime()>24*60*60*1000?'Sem comunicação':'Activo');
+  const values=[d.company_name,d.vehicle_label,d.imei_suffix?'••••••••••'+d.imei_suffix:'—',[d.model,d.protocol].filter(Boolean).join(' · ')||'—',state,dateLabel(d.last_seen_at),dateLabel(d.created_at)];
+  values.forEach(v=>cell(tr,v));body.appendChild(tr);
+ });
+}
+$('gpsInventoryRefresh').addEventListener('click',loadGpsInventory);
 let gpsAdminVehicles=[];
 async function loadGpsAdminOptions(){
  const msg=$('gpsAdminMessage');msg.className='status hidden';msg.textContent='';

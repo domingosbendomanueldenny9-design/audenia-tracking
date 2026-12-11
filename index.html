@@ -131,7 +131,7 @@ $('planForm').addEventListener('submit',async e=>{
  const code=$('planCode').value.trim().toLowerCase();
  const name=$('planName').value.trim();
  const monthly_price_kz=Number($('planPrice').value);
- const features=$('planFeatures').value.split(/\\r?\\n|;/).map(x=>x.trim()).filter(Boolean);
+ const features=$('planFeatures').value.split(/\r?\n|;/).map(x=>x.trim()).filter(Boolean);
  const is_active=$('planActive').checked;
  $('savePlanBtn').disabled=true;
  const {error}=await supabase.from('tracking_plans').upsert({code,name,monthly_price_kz,features,is_active},{onConflict:'code'});

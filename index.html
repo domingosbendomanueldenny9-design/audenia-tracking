@@ -106,7 +106,7 @@ async function loadBilling(){
   supabase.from('vehicle_subscriptions').select('id,company_id,vehicle_id,plan_code,monthly_price_kz,status,starts_at,expires_at').order('created_at',{ascending:false}),
   supabase.from('companies').select('id,name'),
   supabase.from('Veículos').select('id,matricula,modelo,company_id'),
-  supabase.from('tracking_plans').select('code,name,monthly_price_kz,is_active').order('monthly_price_kz'),
+  supabase.from('tracking_plans').select('code,name,monthly_price_kz,features,is_active').order('monthly_price_kz'),
   supabase.from('subscription_payments').select('id,company_id,subscription_id,amount_kz,months_paid,payment_method,status,submitted_at').order('submitted_at',{ascending:false})
  ]);
  const failed=[subsR,companiesR,vehiclesR,plansR,paymentsR].find(x=>x.error);
@@ -120,7 +120,7 @@ async function loadBilling(){
  const vehicleSelect=$('subscriptionVehicle');vehicleSelect.replaceChildren(new Option('Selecione o veículo',''));
  cachedVehicles.forEach(v=>vehicleSelect.add(new Option([v.matricula,v.modelo].filter(Boolean).join(' · '),String(v.id))));
  const planBox=$('planCards');planBox.replaceChildren();
- (plansR.data||[]).forEach(p=>{const card=document.createElement('div');card.className='card';const h=document.createElement('strong');h.textContent=p.name;const price=document.createElement('p');price.textContent=kz(p.monthly_price_kz)+' / mês';const state=document.createElement('small');state.textContent=p.is_active?'Disponível':'Inactivo';card.append(h,price,state);planBox.appendChild(card);});
+ (plansR.data||[]).forEach(p=>{const card=document.createElement('div');card.className='card';const h=document.createElement('strong');h.textContent=p.name;const code=document.createElement('p');code.className='muted';code.textContent='Código: '+p.code;const price=document.createElement('p');price.textContent=kz(p.monthly_price_kz)+' / mês';const features=document.createElement('ul');(Array.isArray(p.features)?p.features:[]).forEach(item=>{const li=document.createElement('li');li.textContent=item;features.appendChild(li);});const state=document.createElement('small');state.textContent=p.is_active?'Disponível':'Inactivo';const edit=document.createElement('button');edit.type='button';edit.className='secondary';edit.textContent='Editar este plano';edit.addEventListener('click',()=>{$('planCode').value=p.code;$('planName').value=p.name;$('planPrice').value=p.monthly_price_kz;$('planFeatures').value=(Array.isArray(p.features)?p.features:[]).join('\\n');$('planActive').checked=!!p.is_active;$('planForm').scrollIntoView({behavior:'smooth',block:'center'});$('planName').focus();});card.append(h,code,price,features,state,edit);planBox.appendChild(card);});
  const subBody=$('subscriptionRows');subBody.replaceChildren();
  (subsR.data||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,companies.get(s.company_id)||'—');cell(tr,vehicles.get(s.vehicle_id)||'—');cell(tr,plans.get(s.plan_code)||s.plan_code);cell(tr,kz(s.monthly_price_kz));cell(tr,s.status);cell(tr,dateLabel(s.starts_at));cell(tr,dateLabel(s.expires_at));subBody.appendChild(tr);});
  $('emptySubscriptions').classList.toggle('hidden',!!(subsR.data||[]).length);
@@ -135,13 +135,19 @@ $('planForm').addEventListener('submit',async e=>{
  const monthly_price_kz=Number($('planPrice').value);
  const features=$('planFeatures').value.split(/\r?\n|;/).map(x=>x.trim()).filter(Boolean);
  const is_active=$('planActive').checked;
+ const box=$('billingMessage');
  $('savePlanBtn').disabled=true;
- const {error}=await supabase.from('tracking_plans').upsert({code,name,monthly_price_kz,features,is_active},{onConflict:'code'});
- $('savePlanBtn').disabled=false;
- if(error){$('billingMessage').textContent='Não foi possível guardar o plano: '+error.message;$('billingMessage').className='status error';return;}
- $('planForm').reset();$('planActive').checked=true;
- $('billingMessage').textContent='Plano guardado com sucesso.';$('billingMessage').className='status ok';
- await loadBilling();
+ box.textContent='A guardar o plano...';box.className='status';
+ try{
+  const {error}=await supabase.from('tracking_plans').upsert({code,name,monthly_price_kz,features,is_active},{onConflict:'code'});
+  if(error){box.textContent='Não foi possível guardar o plano. Os dados continuam no formulário. Motivo: '+error.message;box.className='status error';box.scrollIntoView({behavior:'smooth',block:'center'});return;}
+  $('planForm').reset();$('planActive').checked=true;
+  await loadBilling();
+  box.textContent='Plano guardado com sucesso. Os dados estão apresentados em «Planos disponíveis». Toque em «Editar este plano» para voltar a visualizar ou alterar os dados.';
+  box.className='status ok';box.scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(err){
+  box.textContent='Ocorreu um erro ao guardar o plano. Os dados continuam no formulário. '+(err?.message||String(err));box.className='status error';box.scrollIntoView({behavior:'smooth',block:'center'});
+ }finally{$('savePlanBtn').disabled=false;}
 });
 $('subscriptionForm').addEventListener('submit',async e=>{
  e.preventDefault();

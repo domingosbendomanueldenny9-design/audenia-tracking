@@ -672,7 +672,7 @@ function showCompanyManagementDetails(id){
  c.vehicles.forEach(v=>{
   const d=(c.gps_devices||[]).find(x=>x.vehicle_id===v.id),sub=c.subscriptions.find(x=>x.vehicle_id===v.id);
   const tr=document.createElement('tr');
-  [v.matricula||'—',v.modelo||'—',d?'Registado':'Sem GPS',d?(d.operational_status|| (d.is_active?'Activo':'Inactivo')):'—',sub?.plan_code||'Sem plano',sub?.status||'—'].forEach(x=>cell(tr,x));
+  [v.matricula||'—',v.modelo||'—',d?'Registado':'Sem GPS',d?(d.operational_status|| (d.is_active?'Activo':'Inactivo')):'—',sub?.plan_code||'Sem plano',sub?(sub.monthly_price_kz??0).toLocaleString('pt-AO')+' Kz · '+sub.status:'—'].forEach(x=>cell(tr,x));
   vb.appendChild(tr);
  });
  $('companyDetailPanel').classList.remove('hidden');$('companyDetailPanel').scrollIntoView({behavior:'smooth',block:'start'});

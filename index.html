@@ -485,10 +485,11 @@ $('gpsAdminForm').addEventListener('submit',async e=>{
  if(currentCompanyId)await loadVehicles();
 });
 
-let gpsMaintenanceItems=[];\nconst maintenanceStatusLabels={open:'Aberta',in_progress:'Em reparação',waiting_parts:'À espera de peças',resolved:'Concluída',cancelled:'Cancelada'};
+let gpsMaintenanceItems=[];
+const maintenanceStatusLabels={open:'Aberta',in_progress:'Em reparação',waiting_parts:'À espera de peças',resolved:'Concluída',cancelled:'Cancelada'};
 const maintenancePriorityLabels={low:'Baixa',normal:'Normal',high:'Alta',urgent:'Urgente'};
 function maintenanceMessage(text,type='ok'){const el=$('gpsMaintenanceMessage');el.textContent=text;el.className='status '+type;}
-async async function loadGpsMaintenance(){
+async function loadGpsMaintenance(){
  const box=$('gpsMaintenanceMessage');box.className='status hidden';box.textContent='';
  const [inv,records]=await Promise.all([
   supabase.functions.invoke('list-gps-devices',{body:{}}),

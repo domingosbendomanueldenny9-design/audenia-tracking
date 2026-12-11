@@ -46,6 +46,11 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div class="actions"><button type="button" class="secondary" id="gpsInventoryRefresh">Actualizar inventário</button><span id="gpsInventoryCount" class="muted">A carregar...</span></div>
 <div id="gpsInventoryMessage" class="status hidden" role="status"></div>
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="7">A carregar inventário...</td></tr></tbody></table></div>
+<div class="divider"></div>
+<h2>Histórico de instalações e substituições</h2>
+<p class="muted">Consulta administrativa das instalações actuais e anteriores. Os registos encerrados permanecem guardados para auditoria.</p>
+<div class="actions"><span id="gpsHistoryCount" class="muted">A carregar histórico...</span></div>
+<div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Instalado em</th><th>Removido em</th><th>Observação</th></tr></thead><tbody id="gpsHistoryRows"><tr><td colspan="7">A carregar histórico...</td></tr></tbody></table></div>
 
 </div>
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
@@ -316,21 +321,35 @@ async function loadVehicles(){
 
 async function loadGpsInventory(){
  const msg=$('gpsInventoryMessage'),body=$('gpsInventoryRows'),count=$('gpsInventoryCount');
- msg.className='status hidden';msg.textContent='';body.replaceChildren();count.textContent='A carregar...';
+ const historyBody=$('gpsHistoryRows'),historyCount=$('gpsHistoryCount');
+ msg.className='status hidden';msg.textContent='';body.replaceChildren();historyBody.replaceChildren();
+ count.textContent='A carregar...';historyCount.textContent='A carregar histórico...';
  const {data,error}=await supabase.functions.invoke('list-gps-devices',{body:{}});
  if(error||data?.error){
   msg.textContent=data?.error||('Não foi possível consultar o inventário: '+error.message);
-  msg.className='status error';count.textContent='';return;
+  msg.className='status error';count.textContent='';historyCount.textContent='';return;
  }
  const devices=data?.devices||[];
  count.textContent=String(devices.length)+' equipamento(s)';
- if(!devices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem equipamentos GPS registados.';tr.appendChild(td);body.appendChild(tr);return;}
- const now=Date.now();
- devices.forEach(d=>{
+ if(!devices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem equipamentos GPS registados.';tr.appendChild(td);body.appendChild(tr);}
+ else{
+  const now=Date.now();
+  devices.forEach(d=>{
+   const tr=document.createElement('tr');
+   const state=!d.is_active?'Desactivado':!d.last_seen_at?'A aguardar primeiro sinal':(now-new Date(d.last_seen_at).getTime()>24*60*60*1000?'Sem comunicação':'Activo');
+   const values=[d.company_name,d.vehicle_label,d.imei_suffix?'••••••••••'+d.imei_suffix:'—',[d.model,d.protocol].filter(Boolean).join(' · ')||'—',state,dateLabel(d.last_seen_at),dateLabel(d.created_at)];
+   values.forEach(v=>cell(tr,v));body.appendChild(tr);
+  });
+ }
+ const history=data?.history||[];
+ historyCount.textContent=String(history.length)+' instalação(ões) no histórico';
+ if(!history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=7;td.textContent='Ainda não existem instalações registadas.';tr.appendChild(td);historyBody.appendChild(tr);}
+ history.forEach(a=>{
   const tr=document.createElement('tr');
-  const state=!d.is_active?'Desactivado':!d.last_seen_at?'A aguardar primeiro sinal':(now-new Date(d.last_seen_at).getTime()>24*60*60*1000?'Sem comunicação':'Activo');
-  const values=[d.company_name,d.vehicle_label,d.imei_suffix?'••••••••••'+d.imei_suffix:'—',[d.model,d.protocol].filter(Boolean).join(' · ')||'—',state,dateLabel(d.last_seen_at),dateLabel(d.created_at)];
-  values.forEach(v=>cell(tr,v));body.appendChild(tr);
+  const state=a.removed_at?'Removido: '+dateLabel(a.removed_at):'Instalação actual';
+  const note=[a.installation_note,a.removal_note].filter(Boolean).join(' / ')||'—';
+  [a.company_name,a.vehicle_label,a.imei_suffix?'••••••••••'+a.imei_suffix:'—',[a.model,a.protocol].filter(Boolean).join(' · ')||'—',dateLabel(a.installed_at),state,note].forEach(v=>cell(tr,v));
+  historyBody.appendChild(tr);
  });
 }
 $('gpsInventoryRefresh').addEventListener('click',loadGpsInventory);
@@ -365,7 +384,8 @@ $('gpsAdminForm').addEventListener('submit',async e=>{
  btn.disabled=false;
  if(error||data?.error){msg.textContent=data?.error||('Não foi possível registar: '+error.message);msg.className='status error';return;}
  $('gpsAdminForm').reset();updateGpsAdminVehicles();
- msg.textContent='Equipamento registado. Estado inicial: A aguardar primeiro sinal.';msg.className='status ok';
+ msg.textContent='Equipamento registado e instalação adicionada ao histórico. Estado inicial: A aguardar primeiro sinal.';msg.className='status ok';
+ await loadGpsInventory();
  if(currentCompanyId)await loadVehicles();
 });
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){message('Não foi possível entrar: '+error.message,'error');return;}message('Sessão iniciada com sucesso.');await refresh();});

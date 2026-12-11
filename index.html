@@ -20,7 +20,7 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 </style>
 </head>
 <body>
-<header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#conta">A minha conta</a><a href="#frota">Veículos</a></nav></header>
+<header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#conta">A minha conta</a><a href="#frota">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
 <main>
 <section class="hero" id="inicio"><div style="color:#19c6bd;font-weight:bold;letter-spacing:1px">GESTÃO INTELIGENTE DE FROTAS</div><h1>Mais controlo e organização para os seus veículos.</h1><p>Registe os seus veículos e organize a informação da sua empresa num só lugar. O rastreamento GPS em tempo real depende da integração dos equipamentos e do serviço de localização.</p></section>
 <div id="message" class="status hidden" role="status"></div>
@@ -30,6 +30,14 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <p><small>Não existe registo público. Para obter acesso, contacte a administração Audenia.</small></p></div>
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
 <div class="card hidden" id="profileCard"><h2>A minha sessão</h2><p id="userEmail" class="muted"></p><p id="companyLabel"></p><button id="logoutBtn" class="secondary">Terminar sessão</button></div>
+</section>
+<section class="card hidden" id="billingSection">
+<h2 id="mensalidades">Mensalidades Audenia</h2>
+<p class="muted">Área exclusiva da administração. Consulta os planos, mensalidades, vencimentos e pagamentos registados.</p>
+<div id="billingMessage" class="status hidden"></div>
+<h3>Planos disponíveis</h3><div id="planCards" class="grid"></div>
+<h3>Mensalidades por veículo</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>Plano</th><th>Valor mensal</th><th>Estado</th><th>Início</th><th>Vencimento</th></tr></thead><tbody id="subscriptionRows"></tbody></table></div><p id="emptySubscriptions" class="muted hidden">Ainda não existem mensalidades registadas.</p>
+<h3>Pagamentos submetidos</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor</th><th>Meses</th><th>Método</th><th>Estado</th><th>Data</th></tr></thead><tbody id="paymentRows"></tbody></table></div><p id="emptyPayments" class="muted hidden">Ainda não existem pagamentos registados.</p>
 </section>
 <section class="card hidden" id="fleetSection"><h2 id="frota">Registar veículo</h2><form id="vehicleForm" class="grid">
 <div><label for="matricula">Matrícula</label><input id="matricula" required placeholder="Ex.: LD-00-00-AA"></div>
@@ -59,6 +67,7 @@ async function refresh(){
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
  hide('adminCard',!adminRow);
+ hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id).limit(1);
  if(mErr){message('Não foi possível consultar a empresa: '+mErr.message,'error');return;}
@@ -68,6 +77,32 @@ async function refresh(){
  $('companyLabel').textContent='Empresa: '+(co?.name||'Empresa associada')+' · Perfil: '+members[0].role;
  if(cErr){message('Empresa encontrada, mas não foi possível ler o nome: '+cErr.message,'error');}
  hide('fleetSection',false);hide('vehiclesCard',false);await loadVehicles();
+}
+function kz(value){return new Intl.NumberFormat('pt-AO',{maximumFractionDigits:0}).format(Number(value)||0)+' Kz';}
+function dateLabel(value){if(!value)return '—';const d=new Date(value);return Number.isNaN(d.getTime())?'—':d.toLocaleDateString('pt-PT');}
+function cell(row,value){const td=document.createElement('td');td.textContent=value??'—';row.appendChild(td);}
+async function loadBilling(){
+ const box=$('billingMessage');box.className='status hidden';box.textContent='';
+ const [subsR,companiesR,vehiclesR,plansR,paymentsR]=await Promise.all([
+  supabase.from('vehicle_subscriptions').select('id,company_id,vehicle_id,plan_code,monthly_price_kz,status,starts_at,expires_at').order('created_at',{ascending:false}),
+  supabase.from('companies').select('id,name'),
+  supabase.from('Veículos').select('id,matricula,modelo'),
+  supabase.from('tracking_plans').select('code,name,monthly_price_kz,is_active').order('monthly_price_kz'),
+  supabase.from('subscription_payments').select('id,company_id,subscription_id,amount_kz,months_paid,payment_method,status,submitted_at').order('submitted_at',{ascending:false})
+ ]);
+ const failed=[subsR,companiesR,vehiclesR,plansR,paymentsR].find(x=>x.error);
+ if(failed){box.textContent='Não foi possível carregar toda a área de mensalidades: '+failed.error.message;box.className='status error';return;}
+ const companies=new Map((companiesR.data||[]).map(x=>[x.id,x.name]));
+ const vehicles=new Map((vehiclesR.data||[]).map(x=>[x.id,[x.matricula,x.modelo].filter(Boolean).join(' · ')]));
+ const plans=new Map((plansR.data||[]).map(x=>[x.code,x.name]));
+ const planBox=$('planCards');planBox.replaceChildren();
+ (plansR.data||[]).forEach(p=>{const card=document.createElement('div');card.className='card';const h=document.createElement('strong');h.textContent=p.name;const price=document.createElement('p');price.textContent=kz(p.monthly_price_kz)+' / mês';const state=document.createElement('small');state.textContent=p.is_active?'Disponível':'Inactivo';card.append(h,price,state);planBox.appendChild(card);});
+ const subBody=$('subscriptionRows');subBody.replaceChildren();
+ (subsR.data||[]).forEach(s=>{const tr=document.createElement('tr');cell(tr,companies.get(s.company_id)||'—');cell(tr,vehicles.get(s.vehicle_id)||'—');cell(tr,plans.get(s.plan_code)||s.plan_code);cell(tr,kz(s.monthly_price_kz));cell(tr,s.status);cell(tr,dateLabel(s.starts_at));cell(tr,dateLabel(s.expires_at));subBody.appendChild(tr);});
+ $('emptySubscriptions').classList.toggle('hidden',!!(subsR.data||[]).length);
+ const payBody=$('paymentRows');payBody.replaceChildren();
+ (paymentsR.data||[]).forEach(p=>{const tr=document.createElement('tr');cell(tr,companies.get(p.company_id)||'—');cell(tr,kz(p.amount_kz));cell(tr,p.months_paid);cell(tr,p.payment_method);cell(tr,p.status);cell(tr,dateLabel(p.submitted_at));payBody.appendChild(tr);});
+ $('emptyPayments').classList.toggle('hidden',!!(paymentsR.data||[]).length);
 }
 async function loadVehicles(){
  const {data,error}=await supabase.from('Veículos').select('id,matricula,modelo,imei,Proprietária,Telefone').eq('company_id',currentCompanyId).order('id',{ascending:false});

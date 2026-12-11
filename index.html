@@ -106,7 +106,7 @@ function message(text,type='ok'){const el=$('message');el.textContent=text;el.cl
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
- hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',!session);
+ hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);
  hide('adminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();

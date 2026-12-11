@@ -63,6 +63,42 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Instalado em</th><th>Removido em</th><th>Observação</th><th>Operação</th></tr></thead><tbody id="gpsHistoryRows"><tr><td colspan="7">A carregar histórico...</td></tr></tbody></table></div>
 
 </div>
+
+<div class="divider"></div>
+<section id="gpsMaintenanceSection">
+<h2>Manutenção e reparação GPS</h2>
+<p class="muted">Área exclusiva da administração. Registe avarias, intervenções, custos e conclusão de reparações. Não existem registos fictícios.</p>
+<div id="gpsMaintenanceMessage" class="status hidden" role="status"></div>
+<h3>Registar avaria</h3>
+<form id="gpsMaintenanceCreateForm" class="grid">
+<div><label for="maintenanceDevice">Equipamento GPS</label><select id="maintenanceDevice" required><option value="">A carregar equipamentos...</option></select></div>
+<div><label for="maintenanceIssue">Tipo de avaria</label><input id="maintenanceIssue" required maxlength="80" placeholder="Ex.: Sem comunicação, alimentação..."></div>
+<div><label for="maintenancePriority">Prioridade</label><select id="maintenancePriority"><option value="low">Baixa</option><option value="normal" selected>Normal</option><option value="high">Alta</option><option value="urgent">Urgente</option></select></div>
+<div><label for="maintenanceTechnician">Técnico responsável (opcional)</label><input id="maintenanceTechnician" maxlength="120" placeholder="Nome do técnico"></div>
+<div style="grid-column:1/-1"><label for="maintenanceDescription">Descrição / diagnóstico inicial</label><textarea id="maintenanceDescription" required minlength="5" maxlength="3000" rows="3" placeholder="Descreva os sintomas e verificações realizadas..."></textarea></div>
+<div><button type="submit" id="maintenanceCreateBtn">Registar avaria</button></div>
+</form>
+<h3>Registar intervenção técnica</h3>
+<form id="maintenanceInterventionForm" class="grid">
+<div><label for="maintenanceCase">Avaria em acompanhamento</label><select id="maintenanceCase" required><option value="">Seleccione uma avaria aberta</option></select></div>
+<div><label for="interventionType">Tipo de intervenção</label><input id="interventionType" required maxlength="80" placeholder="Ex.: Diagnóstico eléctrico"></div>
+<div><label for="interventionTechnician">Técnico</label><input id="interventionTechnician" maxlength="120" placeholder="Nome do técnico"></div>
+<div><label for="interventionCost">Custo da intervenção (Kz)</label><input id="interventionCost" type="number" min="0" step="0.01" value="0" required></div>
+<div style="grid-column:1/-1"><label for="interventionDescription">Trabalho executado</label><textarea id="interventionDescription" required minlength="5" maxlength="3000" rows="3" placeholder="Descreva os testes, reparações e peças aplicadas..."></textarea></div>
+<div><button type="submit" id="maintenanceInterventionBtn">Guardar intervenção</button></div>
+</form>
+<h3>Concluir reparação / actualizar estado</h3>
+<form id="maintenanceUpdateForm" class="grid">
+<div><label for="maintenanceUpdateCase">Avaria</label><select id="maintenanceUpdateCase" required><option value="">Seleccione uma avaria</option></select></div>
+<div><label for="maintenanceUpdateStatus">Estado</label><select id="maintenanceUpdateStatus"><option value="open">Aberta</option><option value="in_progress">Em reparação</option><option value="waiting_parts">À espera de peças</option><option value="resolved">Reparação concluída</option><option value="cancelled">Cancelada</option></select></div>
+<div><label for="maintenanceFinalCost">Custo total (Kz, opcional)</label><input id="maintenanceFinalCost" type="number" min="0" step="0.01" placeholder="0"></div>
+<div style="grid-column:1/-1"><label for="maintenanceResolution">Relatório final / observação</label><textarea id="maintenanceResolution" rows="3" maxlength="3000" placeholder="Obrigatório para concluir a reparação."></textarea></div>
+<div><button type="submit" id="maintenanceUpdateBtn">Guardar estado</button></div>
+</form>
+<div class="actions"><button type="button" class="secondary" id="gpsMaintenanceRefresh">Actualizar manutenção</button><span id="gpsMaintenanceCount" class="muted"></span></div>
+<div class="table-wrap"><table><thead><tr><th>Equipamento</th><th>Veículo</th><th>Avaria</th><th>Prioridade</th><th>Estado</th><th>Técnico</th><th>Custo (Kz)</th><th>Aberta em</th></tr></thead><tbody id="gpsMaintenanceRows"><tr><td colspan="8">A carregar...</td></tr></tbody></table></div>
+</section>
+
 <div class="card hidden" id="adminCard"><h2>Administração Audenia</h2><p class="muted">Criar uma conta individual e enviar o convite de acesso ao cliente.</p><form id="inviteForm"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"><label for="clientCompany">Nome da empresa / cliente</label><input id="clientCompany" required placeholder="Nome do cliente ou empresa"><button type="submit" id="inviteBtn">Criar conta e enviar convite</button></form></div>
 <div class="card hidden" id="profileCard"><h2>A minha sessão</h2><p id="userEmail" class="muted"></p><p id="companyLabel"></p><button id="logoutBtn" class="secondary">Terminar sessão</button></div>
 </section>
@@ -442,6 +478,61 @@ $('gpsAdminForm').addEventListener('submit',async e=>{
  await loadGpsInventory();
  if(currentCompanyId)await loadVehicles();
 });
+
+const maintenanceStatusLabels={open:'Aberta',in_progress:'Em reparação',waiting_parts:'À espera de peças',resolved:'Concluída',cancelled:'Cancelada'};
+const maintenancePriorityLabels={low:'Baixa',normal:'Normal',high:'Alta',urgent:'Urgente'};
+function maintenanceMessage(text,type='ok'){const el=$('gpsMaintenanceMessage');el.textContent=text;el.className='status '+type;}
+async function loadGpsMaintenance(){
+ const box=$('gpsMaintenanceMessage');box.className='status hidden';box.textContent='';
+ const [inv,records]=await Promise.all([
+  supabase.functions.invoke('list-gps-devices',{body:{}}),
+  supabase.functions.invoke('manage-gps-maintenance',{body:{action:'list'}})
+ ]);
+ if(inv.error||inv.data?.error||records.error||records.data?.error){
+  maintenanceMessage(inv.data?.error||records.data?.error||'Não foi possível carregar a manutenção. '+(inv.error||records.error).message,'error');return;
+ }
+ const devices=inv.data?.devices||[],items=records.data?.items||[];
+ const deviceSelect=$('maintenanceDevice'),oldDevice=deviceSelect.value;deviceSelect.replaceChildren(new Option('Seleccione o equipamento',''));
+ devices.forEach(d=>deviceSelect.add(new Option('••••'+(d.imei_suffix||'----')+' · '+(d.vehicle_label||'Veículo'),d.id)));
+ if(devices.some(d=>d.id===oldDevice))deviceSelect.value=oldDevice;
+ const openItems=items.filter(x=>!['resolved','cancelled'].includes(x.status));
+ for(const id of ['maintenanceCase','maintenanceUpdateCase']){
+  const sel=$(id),old=sel.value;sel.replaceChildren(new Option('Seleccione uma avaria', ''));
+  items.forEach(x=>sel.add(new Option('••••'+(x.imei_suffix||'----')+' · '+x.issue_type+' · '+(x.vehicle_label||'Veículo')+' ('+maintenanceStatusLabels[x.status]+')',x.id)));
+  if(items.some(x=>x.id===old))sel.value=old;
+ }
+ $('maintenanceCase').querySelectorAll('option').forEach(o=>{if(o.value&&!openItems.some(x=>x.id===o.value))o.remove();});
+ const body=$('gpsMaintenanceRows');body.replaceChildren();
+ $('gpsMaintenanceCount').textContent=items.length+' registo(s)';
+ if(!items.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Ainda não existem avarias registadas.';tr.appendChild(td);body.appendChild(tr);}
+ items.forEach(x=>{
+  const tr=document.createElement('tr');
+  const vals=['••••'+(x.imei_suffix||'----'),x.vehicle_label,x.issue_type,maintenancePriorityLabels[x.priority]||x.priority,maintenanceStatusLabels[x.status]||x.status,x.technician_name||'—',x.cost_kz==null?'—':Number(x.cost_kz).toLocaleString('pt-PT'),x.opened_at?new Date(x.opened_at).toLocaleString('pt-PT'):'—'];
+  vals.forEach(v=>cell(tr,v));body.appendChild(tr);
+ });
+}
+$('gpsMaintenanceCreateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('maintenanceCreateBtn');btn.disabled=true;maintenanceMessage('A registar avaria...');
+ const {data,error}=await supabase.functions.invoke('manage-gps-maintenance',{body:{action:'create',gps_device_id:$('maintenanceDevice').value,issue_type:$('maintenanceIssue').value.trim(),description:$('maintenanceDescription').value.trim(),priority:$('maintenancePriority').value,technician_name:$('maintenanceTechnician').value.trim()}});
+ btn.disabled=false;if(error||data?.error){maintenanceMessage(data?.error||error.message,'error');return;}
+ $('gpsMaintenanceCreateForm').reset();maintenanceMessage('Avaria registada com sucesso.');await loadGpsMaintenance();
+});
+$('maintenanceInterventionForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('maintenanceInterventionBtn');btn.disabled=true;maintenanceMessage('A guardar intervenção...');
+ const {data,error}=await supabase.functions.invoke('manage-gps-maintenance',{body:{action:'intervention',maintenance_id:$('maintenanceCase').value,intervention_type:$('interventionType').value.trim(),description:$('interventionDescription').value.trim(),technician_name:$('interventionTechnician').value.trim(),cost_kz:$('interventionCost').value}});
+ btn.disabled=false;if(error||data?.error){maintenanceMessage(data?.error||error.message,'error');return;}
+ $('maintenanceInterventionForm').reset();maintenanceMessage('Intervenção técnica guardada.');await loadGpsMaintenance();
+});
+$('maintenanceUpdateForm').addEventListener('submit',async e=>{
+ e.preventDefault();const btn=$('maintenanceUpdateBtn');btn.disabled=true;maintenanceMessage('A actualizar avaria...');
+ const payload={action:'update',maintenance_id:$('maintenanceUpdateCase').value,status:$('maintenanceUpdateStatus').value,resolution_note:$('maintenanceResolution').value.trim()};
+ if($('maintenanceFinalCost').value!=='')payload.cost_kz=$('maintenanceFinalCost').value;
+ const {data,error}=await supabase.functions.invoke('manage-gps-maintenance',{body:payload});
+ btn.disabled=false;if(error||data?.error){maintenanceMessage(data?.error||error.message,'error');return;}
+ $('maintenanceUpdateForm').reset();maintenanceMessage('Estado da avaria actualizado.');await loadGpsMaintenance();
+});
+$('gpsMaintenanceRefresh').addEventListener('click',loadGpsMaintenance);
+
 $('authForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('email').value.trim(),password=$('password').value;const {error}=await supabase.auth.signInWithPassword({email,password});if(error){message('Não foi possível entrar: '+error.message,'error');return;}message('Sessão iniciada com sucesso.');await refresh();});
 $('inviteForm').addEventListener('submit',async e=>{e.preventDefault();const email=$('clientEmail').value.trim(),company_name=$('clientCompany').value.trim();$('inviteBtn').disabled=true;const {data,error}=await supabase.functions.invoke('create-client-account',{body:{email,company_name}});$('inviteBtn').disabled=false;if(error){message('Não foi possível criar a conta: '+error.message,'error');return;}if(data?.error){message(data.error,'error');return;}$('inviteForm').reset();message('Convite enviado para '+email+'. O cliente deverá abrir o e-mail para definir a palavra-passe.');});
 $('vehicleForm').addEventListener('submit',async e=>{e.preventDefault();if(!currentCompanyId){message('A sua conta ainda não tem empresa associada.','error');return;}const row={matricula:$('matricula').value.trim(),modelo:$('modelo').value.trim()||null,imei:$('imei').value.trim()||null,'Proprietária':$('proprietaria').value.trim()||null,'Telefone':$('telefone').value.trim()||null,company_id:currentCompanyId};const {error}=await supabase.from('Veículos').insert(row);if(error){message('Erro ao guardar veículo: '+error.message,'error');return;}$('vehicleForm').reset();message('Veículo guardado com sucesso.');await loadVehicles();});

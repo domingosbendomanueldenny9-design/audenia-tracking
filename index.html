@@ -256,6 +256,20 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+
+<style id="audenia-tracking-admin-navigation">
+.at-sidebar .at-side-caption.at-admin-nav{margin-top:20px;color:#54d7d1;font-weight:800;letter-spacing:.12em}
+.at-sidebar .at-side-link{width:100%;text-align:left;cursor:pointer;font:inherit}
+.at-sidebar .at-side-link[aria-pressed="true"]{background:linear-gradient(100deg,#123c52,#155b68);color:#fff;border-left:3px solid #29d8cf}
+.at-dashboard-main>.at-dashboard-grid.hidden{display:none!important}
+#fleetDashboard .at-dashboard-main{min-width:0}
+@media(max-width:760px){
+ #fleetDashboard .at-sidebar{max-height:none}
+ #fleetDashboard .at-sidebar .at-side-link{min-height:46px}
+ #fleetDashboard .at-sidebar .at-side-caption{margin-top:14px}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
@@ -486,7 +500,16 @@ th{position:sticky;top:0;z-index:1}
 <button type="button" class="at-side-link active" data-at-view="map" aria-pressed="true"><span class="at-nav-icon">⌖</span><span>Mapa em tempo real</span></button>
 <button type="button" class="at-side-link" data-at-view="vehicles" aria-pressed="false"><span class="at-nav-icon">▣</span><span>Os meus veículos</span></button>
 <button type="button" class="at-side-link" data-at-view="register" aria-pressed="false"><span class="at-nav-icon">＋</span><span>Registar veículo</span></button>
-<a class="at-side-link at-account-link" href="#profileCard"><span class="at-nav-icon">◉</span><span>A minha conta</span></a>
+<div class="at-side-caption at-admin-nav hidden" id="atAdminNavCaption">ADMINISTRAÇÃO</div>
+<button type="button" class="at-side-link at-admin-nav hidden" data-at-view="gps-admin" aria-pressed="false"><span class="at-nav-icon">⌁</span><span>Equipamentos GPS</span></button>
+<button type="button" class="at-side-link at-admin-nav hidden" data-at-view="gps-report" aria-pressed="false"><span class="at-nav-icon">▤</span><span>Relatório GPS</span></button>
+<button type="button" class="at-side-link at-admin-nav hidden" data-at-view="clients" aria-pressed="false"><span class="at-nav-icon">♙</span><span>Gestão de clientes</span></button>
+<button type="button" class="at-side-link at-admin-nav hidden" data-at-view="companies" aria-pressed="false"><span class="at-nav-icon">▦</span><span>Empresas</span></button>
+<button type="button" class="at-side-link at-admin-nav hidden" data-at-view="control" aria-pressed="false"><span class="at-nav-icon">◈</span><span>Centro de controlo</span></button>
+<button type="button" class="at-side-link at-admin-nav hidden" data-at-view="billing" aria-pressed="false"><span class="at-nav-icon">＄</span><span>Mensalidades</span></button>
+<button type="button" class="at-side-link" data-at-view="account" aria-pressed="false"><span class="at-nav-icon">◉</span><span>A minha conta</span></button>
+<button type="button" class="at-side-link at-client-payments-nav hidden" id="atClientPaymentsNav" data-at-view="client-payments" aria-pressed="false"><span class="at-nav-icon">▣</span><span>Os meus pagamentos</span></button>
+
 <div class="at-sidebar-note"><span class="at-live-dot"></span> Plataforma ligada<br><small>O sinal depende dos equipamentos e do servidor GPS.</small></div></aside>
 <div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow">CENTRO DE OPERAÇÕES</div><h2>Painel da frota</h2><p>Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
 <div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div id="vehicleCardsGrid" class="at-vehicle-cards hidden" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
@@ -558,10 +581,21 @@ function updateFleetDashboardMetrics(){
 function setFleetView(view){
  const grid=document.querySelector('.at-dashboard-grid');
  if(!grid)return;
- const allowed=['map','vehicles','register'];
+ const allowed=['map','vehicles','register','gps-admin','gps-report','clients','companies','control','billing','account','client-payments'];
  const active=allowed.includes(view)?view:'map';
+ const fleetView=['map','vehicles','register'].includes(active);
+ grid.classList.toggle('hidden',!fleetView);
  grid.classList.remove('at-view-map','at-view-vehicles','at-view-register');
- grid.classList.add('at-view-'+active);
+ if(fleetView)grid.classList.add('at-view-'+active);
+ const sectionByView={
+  'gps-admin':'gpsAdminCard','gps-report':'gpsMaintenanceSection','clients':'clientManagementSection',
+  'companies':'companyManagementSection','control':'platformControlSection','billing':'billingSection',
+  'account':'profileCard','client-payments':'clientPaymentsSection'
+ };
+ const managed=['gpsAdminCard','gpsMaintenanceSection','clientManagementSection','companyManagementSection','platformControlSection','billingSection','profileCard','clientPaymentsSection','adminCard'];
+ managed.forEach(id=>{const el=document.getElementById(id);if(el)el.classList.add('hidden');});
+ if(sectionByView[active]){const el=document.getElementById(sectionByView[active]);if(el)el.classList.remove('hidden');}
+ if(active==='gps-admin'){const el=document.getElementById('adminCard');if(el)el.classList.remove('hidden');}
  document.querySelectorAll('[data-at-view]').forEach(button=>{
   const selected=button.dataset.atView===active;
   button.classList.toggle('active',selected);
@@ -578,6 +612,7 @@ async function refresh(){
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
  hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('clientManagementSection',!adminRow);hide('platformControlSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
+ document.querySelectorAll('.at-admin-nav').forEach(el=>el.classList.toggle('hidden',!adminRow));
  if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}if(adminRow){await loadClientManagement();}if(adminRow){await loadPlatformControl();await loadPlatformNotifications();subscribePlatformNotifications();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
@@ -586,7 +621,7 @@ async function refresh(){
  if(!members||!members.length){currentCompanyId=null;$('companyLabel').textContent=adminRow?'Administrador da plataforma Audenia.':'A sua conta ainda não foi associada a uma empresa. Contacte a Audenia.';return;}
  if(members.length>1){currentCompanyId=null;$('companyLabel').textContent='A sua conta está associada a mais de uma empresa. Por segurança, contacte a Audenia para seleccionar a empresa correcta.';message('Acesso suspenso nesta sessão: existe mais de uma empresa associada à conta.','error');return;}
  currentCompanyId=members[0].company_id;hide('fleetNav',false);hide('fleetDashboard',false);
- if(['owner','admin'].includes(members[0].role)){hide('clientPaymentsSection',false);await loadClientPayments();}
+ if(['owner','admin'].includes(members[0].role)){hide('clientPaymentsSection',false);hide('atClientPaymentsNav',false);await loadClientPayments();}else{hide('atClientPaymentsNav',true);}
  const {data:co,error:cErr}=await supabase.from('companies').select('name').eq('id',currentCompanyId).maybeSingle();
  $('companyLabel').textContent='Empresa: '+(co?.name||'Empresa associada')+' · Perfil: '+members[0].role;
  if(cErr){message('Empresa encontrada, mas não foi possível ler o nome: '+cErr.message,'error');}

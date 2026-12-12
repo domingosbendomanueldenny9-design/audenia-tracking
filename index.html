@@ -78,6 +78,18 @@ footer{background:#050d17;color:#93a9ba;border-top:1px solid #203447}
  #clientPaymentsSection > .card p{font-size:15px!important}
  #clientPaymentsSection > .card p span{font-size:18px!important}
 }
+
+/* Marcadores GPS com estado visual claro */
+.at-map-legend{display:flex;flex-wrap:wrap;gap:14px;padding:8px 2px 12px;color:#c8d8e6;font-size:.78rem}
+.at-map-legend span{display:inline-flex;align-items:center;gap:7px}
+.at-gps-marker-wrap{background:transparent!important;border:0!important}
+.at-gps-marker{display:block;width:16px;height:16px;border:3px solid #fff;border-radius:50%;box-shadow:0 2px 9px #0008}
+.at-gps-marker.is-moving{background:#16c7c0;outline:3px solid #16c7c044}
+.at-gps-marker.is-stopped{background:#f2a93b;outline:3px solid #f2a93b44}
+.leaflet-popup-content-wrapper{border-radius:12px!important}
+.leaflet-popup-content{line-height:1.6!important}
+.at-popup-state{font-weight:800;color:#087d80}
+@media(max-width:600px){.at-map-legend{font-size:.72rem;gap:10px}.at-map-column #gpsMap{height:390px!important}}
 </style>
 
 <!-- AUDENIA_VISUAL_REFRESH_2026 -->
@@ -386,7 +398,7 @@ th{position:sticky;top:0;z-index:1}
 <div class="at-sidebar-note"><span class="at-live-dot"></span> Plataforma ligada<br><small>O sinal depende dos equipamentos e do servidor GPS.</small></div></aside>
 <div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow">CENTRO DE OPERAÇÕES</div><h2>Painel da frota</h2><p>Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
 <div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
-</div><div class="at-map-column"><section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
+</div><div class="at-map-column"><section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div class="at-map-legend" aria-label="Legenda do mapa"><span><i class="at-gps-marker is-moving"></i> Em movimento</span><span><i class="at-gps-marker is-stopped"></i> Parado</span></div><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
 <section class="card hidden" id="fleetSection"><h2 id="frota">Registar veículo</h2><form id="vehicleForm" class="grid">
 <div><label for="matricula">Matrícula</label><input id="matricula" required placeholder="Ex.: LD-00-00-AA"></div>
 <div><label for="modelo">Marca / modelo</label><input id="modelo" placeholder="Ex.: Toyota Hilux"></div>
@@ -606,7 +618,7 @@ async function loadGpsMap(){
  if(vError){box.textContent='As posições foram encontradas, mas não foi possível carregar os dados dos veículos: '+vError.message;box.className='status error';return;}
  const names=new Map((vehicles||[]).map(v=>[v.id,[v.matricula,v.modelo].filter(Boolean).join(' · ')||'Veículo']));
  const bounds=[];
- latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const marker=L.marker([lat,lng]).addTo(gpsMarkers);const title=names.get(id)||'Veículo';const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+title.replace(/[&<>"]/g,'')+'</strong><br>Velocidade: '+(Number(p.speed_kmh)||0)+' km/h<br>Última posição: '+when);bounds.push([lat,lng]);});
+ latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const speed=Math.max(0,Number(p.speed_kmh)||0);const moving=speed>3;const title=names.get(id)||'Veículo';const safeTitle=title.replace(/[&<>"']/g,'');const marker=L.marker([lat,lng],{icon:L.divIcon({className:'at-gps-marker-wrap',html:'<span class="at-gps-marker '+(moving?'is-moving':'is-stopped')+'" aria-label="'+(moving?'Em movimento':'Parado')+'"></span>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]})}).addTo(gpsMarkers);const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+safeTitle+'</strong><br><span class="at-popup-state">'+(moving?'Em movimento':'Parado')+'</span><br>Velocidade: '+speed+' km/h<br>Última posição: '+when);bounds.push([lat,lng]);});
  if(bounds.length){gpsMap.fitBounds(bounds,{padding:[30,30],maxZoom:15});}
  box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';updateFleetDashboardMetrics();
 }

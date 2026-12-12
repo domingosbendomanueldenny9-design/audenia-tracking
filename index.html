@@ -25,7 +25,12 @@ body{background:#0b1523;color:var(--ink);font-family:Inter,system-ui,-apple-syst
 header{position:sticky;top:0;z-index:50;background:rgba(5,14,25,.94);border-bottom:1px solid #1b3042;backdrop-filter:blur(16px);padding:15px 5%;box-shadow:0 10px 30px #0003}
 .brand{font-size:1.12rem;letter-spacing:1.5px;color:#f4fbff}
 .brand span{color:var(--teal)}
-nav{gap:10px}
+.at-site-header nav{display:flex;align-items:center;gap:8px}
+.at-header-link{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 15px;border:1px solid #29465b;border-radius:11px;background:linear-gradient(135deg,#142b40,#0d1d2d);color:#dceaf4;text-decoration:none;font-size:.82rem;font-weight:800;letter-spacing:.2px;box-shadow:0 5px 16px #0002;transition:.18s}
+.at-header-link:hover{border-color:#20d6c2;background:#153b4a;color:#79f2df;transform:translateY(-1px)}
+.at-site-header .brand{display:flex;align-items:center;gap:7px}
+@media(max-width:600px){.at-site-header{gap:10px}.at-site-header nav{width:100%;display:flex;flex-wrap:wrap;gap:6px}.at-header-link{flex:1 1 auto;min-height:38px;padding:8px 10px;font-size:.76rem}}
+
 nav a{font-size:.9rem;color:#c6d7e6;padding:9px 12px;border-radius:9px;transition:.2s}
 nav a:hover{background:#14283a;color:var(--teal)}
 main{max-width:1240px;padding:34px 20px 70px}
@@ -131,7 +136,22 @@ th{position:sticky;top:0;z-index:1}
 .at-sidebar{position:sticky;top:88px;min-height:680px;padding:22px 15px;background:linear-gradient(180deg,#0d2034,#091827);border:1px solid var(--at-stroke);border-radius:18px;box-shadow:0 18px 45px #0003}
 .at-side-brand{font-weight:900;font-size:1rem;letter-spacing:1px;color:#fff;padding:4px 8px 25px}.at-side-brand span{color:var(--at-cyan)}
 .at-side-caption,.at-eyebrow{font-size:.67rem;font-weight:800;letter-spacing:1.5px;color:#82a5bf}.at-side-caption{padding:0 9px 12px}
-.at-side-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:#c5d7e6;padding:13px 11px;margin:4px 0;border-radius:10px;font-size:.88rem}.at-side-link:hover,.at-side-link.active{background:#173c58;color:#5fe5d8}
+.at-side-link{width:100%;display:flex;gap:12px;align-items:center;text-align:left;text-decoration:none;color:#c5d7e6;padding:13px 11px;margin:6px 0;border:1px solid transparent;border-radius:12px;font-size:.88rem;font-weight:750;background:transparent;box-shadow:none;cursor:pointer;transition:background .18s,border-color .18s,color .18s,transform .18s}
+.at-side-link:hover{background:#142f46;border-color:#28536b;color:#e7fffb;transform:translateX(2px)}
+.at-side-link.active{background:linear-gradient(110deg,#16495a,#12334b);border-color:#277a80;color:#75f1df;box-shadow:inset 3px 0 #20d6c2,0 8px 20px #0002}
+.at-nav-icon{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:#102b40;color:#65e7d7;font-size:1.1rem}
+.at-side-link.active .at-nav-icon{background:#20d6c2;color:#06212b}
+.at-account-link{margin-top:15px;border-top:1px solid var(--at-stroke);border-radius:0 0 12px 12px;padding-top:17px}
+.at-dashboard-grid.at-view-map .at-vehicle-column{display:none}
+.at-dashboard-grid.at-view-vehicles .at-map-column{display:none}
+.at-dashboard-grid.at-view-register .at-vehicle-column{display:none}
+.at-dashboard-grid.at-view-register .at-map-column #gpsMapSection{display:none!important}
+.at-dashboard-grid.at-view-register .at-map-column #fleetSection{display:block!important}
+.at-dashboard-grid.at-view-map .at-map-column #gpsMapSection{display:block!important}
+.at-dashboard-grid.at-view-map .at-map-column #fleetSection{display:none!important}
+.at-dashboard-grid.at-view-vehicles .at-vehicle-column #vehiclesCard{display:block!important}
+@media(max-width:760px){.at-side-link{width:auto;display:inline-flex;flex:1 1 145px;justify-content:flex-start;padding:10px 11px;margin:3px;font-size:.78rem}.at-account-link{margin-top:4px;border-top:0;border-radius:12px;padding-top:10px}.at-sidebar{display:flex;flex-wrap:wrap;align-items:center;gap:4px}.at-side-brand{width:100%}.at-side-caption{display:none}}
+
 .at-sidebar-note{margin:38px 5px 0;padding:13px 10px;border-top:1px solid var(--at-stroke);color:#b8cbd9;font-size:.78rem;line-height:1.6}.at-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#20d6a0;box-shadow:0 0 12px #20d6a0;margin-right:7px}
 .at-dashboard-main{min-width:0}.at-dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 16px;padding:19px 22px;background:linear-gradient(115deg,#102b46,#0c1d30);border:1px solid var(--at-stroke);border-radius:16px}
 .at-dashboard-top h2{margin:4px 0;color:#f4f9ff;font-size:1.45rem}.at-dashboard-top p{margin:0;color:#9db4c8;font-size:.85rem}.at-top-pill{white-space:nowrap;border:1px solid #285b65;background:#10333d;color:#b7f4e9;padding:8px 11px;border-radius:30px;font-size:.75rem}
@@ -199,7 +219,7 @@ th{position:sticky;top:0;z-index:1}
 
 </head>
 <body>
-<header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
+<header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
 <main>
 <section class="hero" id="inicio"><div style="color:#19c6bd;font-weight:bold;letter-spacing:1px">GESTÃO INTELIGENTE DE FROTAS</div><h1>Mais controlo e organização para os seus veículos.</h1><p>Registe os seus veículos e organize a informação da sua empresa num só lugar. O rastreamento GPS em tempo real depende da integração dos equipamentos e do serviço de localização.</p><div class="actions"><a class="btn" href="#conta">Aceder à plataforma</a><a class="btn" href="#recursos" style="background:#e7eff2;color:#17394a">Conhecer funcionalidades</a></div></section>
 <section class="card" id="recursos"><h2>Uma plataforma para organizar a sua frota</h2><div class="grid"><article class="card"><h3>Gestão de veículos</h3><p class="muted">Registe matrículas, modelos e dados de contacto, com acesso associado à empresa.</p></article><article class="card"><h3>Inventário GPS</h3><p class="muted">A administração controla o registo dos equipamentos e a sua associação aos veículos.</p></article><article class="card"><h3>Mapa e posições</h3><p class="muted">Consulte posições recebidas pelo sistema quando o servidor e os equipamentos estiverem ligados.</p></article><article class="card"><h3>Planos e pagamentos</h3><p class="muted">Acompanhe mensalidades e submeta pagamentos para validação da Audenia.</p></article></div><p class="muted"><small>Nota: a visualização de posições em tempo real requer integração GPS e servidor de rastreamento activos.</small></p></section>
@@ -423,8 +443,11 @@ th{position:sticky;top:0;z-index:1}
 <h3>Pagamentos submetidos</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor</th><th>Meses</th><th>Método</th><th>Referência</th><th>Estado</th><th>Data</th><th>Acção</th></tr></thead><tbody id="paymentRows"></tbody></table></div><p id="emptyPayments" class="muted hidden">Ainda não existem pagamentos registados.</p>
 </section>
 <section id="fleetDashboard" class="at-dashboard hidden" aria-label="Painel de gestão da frota">
-<aside class="at-sidebar"><div class="at-side-brand">AUDENIA <span>TRACKING</span></div><div class="at-side-caption">GESTÃO DE FROTA</div>
-<a class="at-side-link active" href="#gpsMapSection">⌖ <span>Mapa em tempo real</span></a><a class="at-side-link" href="#vehiclesCard">▣ <span>Veículos</span></a><a class="at-side-link" href="#fleetSection">＋ <span>Registar veículo</span></a><a class="at-side-link" href="#profileCard">◉ <span>A minha conta</span></a>
+<aside class="at-sidebar"><div class="at-side-brand">AUDENIA <span>TRACKING</span></div><div class="at-side-caption">MENU PRINCIPAL</div>
+<button type="button" class="at-side-link active" data-at-view="map" aria-pressed="true"><span class="at-nav-icon">⌖</span><span>Mapa em tempo real</span></button>
+<button type="button" class="at-side-link" data-at-view="vehicles" aria-pressed="false"><span class="at-nav-icon">▣</span><span>Os meus veículos</span></button>
+<button type="button" class="at-side-link" data-at-view="register" aria-pressed="false"><span class="at-nav-icon">＋</span><span>Registar veículo</span></button>
+<a class="at-side-link at-account-link" href="#profileCard"><span class="at-nav-icon">◉</span><span>A minha conta</span></a>
 <div class="at-sidebar-note"><span class="at-live-dot"></span> Plataforma ligada<br><small>O sinal depende dos equipamentos e do servidor GPS.</small></div></aside>
 <div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow">CENTRO DE OPERAÇÕES</div><h2>Painel da frota</h2><p>Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
 <div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div id="vehicleCardsGrid" class="at-vehicle-cards hidden" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
@@ -493,6 +516,21 @@ function updateFleetDashboardMetrics(){
   });
  }
 }
+function setFleetView(view){
+ const grid=document.querySelector('.at-dashboard-grid');
+ if(!grid)return;
+ const allowed=['map','vehicles','register'];
+ const active=allowed.includes(view)?view:'map';
+ grid.classList.remove('at-view-map','at-view-vehicles','at-view-register');
+ grid.classList.add('at-view-'+active);
+ document.querySelectorAll('[data-at-view]').forEach(button=>{
+  const selected=button.dataset.atView===active;
+  button.classList.toggle('active',selected);
+  button.setAttribute('aria-pressed',selected?'true':'false');
+ });
+ if(active==='map'&&gpsMap){setTimeout(()=>gpsMap.invalidateSize(),80);}
+}
+document.querySelectorAll('[data-at-view]').forEach(button=>button.addEventListener('click',()=>setFleetView(button.dataset.atView)));
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
  hide('fleetDashboard',true);
@@ -513,7 +551,7 @@ async function refresh(){
  const {data:co,error:cErr}=await supabase.from('companies').select('name').eq('id',currentCompanyId).maybeSingle();
  $('companyLabel').textContent='Empresa: '+(co?.name||'Empresa associada')+' · Perfil: '+members[0].role;
  if(cErr){message('Empresa encontrada, mas não foi possível ler o nome: '+cErr.message,'error');}
- hide('fleetSection',false);hide('vehiclesCard',false);hide('gpsMapSection',false);await loadVehicles();await loadGpsMap();
+ hide('fleetSection',false);hide('vehiclesCard',false);hide('gpsMapSection',false);await loadVehicles();await loadGpsMap();setFleetView('map');
 }
 function kz(value){return new Intl.NumberFormat('pt-AO',{maximumFractionDigits:0}).format(Number(value)||0)+' Kz';}
 function dateLabel(value){if(!value)return '—';let d=new Date(value);if(Number.isNaN(d.getTime())){const normalized=String(value).replace(' ','T').replace(/([+-]\\d{2})$/,'$1:00');d=new Date(normalized);}return Number.isNaN(d.getTime())?'—':new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',year:'numeric'}).format(d);}

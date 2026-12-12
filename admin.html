@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-AO">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b3d"><title>Administração | Audenia Tracking</title>
+<style>
+:root{--navy:#071b3d;--blue:#0756b7;--cyan:#19bfff;--ink:#13223a;--muted:#64748b;--line:#dce6f2;--bg:#f3f7fc;--white:#fff;--red:#b42318;--green:#067647}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}header{background:var(--navy);color:#fff;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#c9dcf5;font-size:13px}.wrap{max-width:1150px;margin:28px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 8px 28px #0a2c5a0b;margin-bottom:18px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 16px}.muted{color:var(--muted)}.login{max-width:440px;margin:50px auto}.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff}.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#e8f1fb;color:var(--navy)}.btn.danger{background:#fff0ef;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:16px;border-radius:12px;background:#eef6ff}.stat b{display:block;font-size:26px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--muted);font-size:12px}td button{margin:2px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2f7;font-size:11px;font-weight:700}.tag.active,.tag.confirmed{background:#e8f7ef;color:var(--green)}.tag.suspended,.tag.expired,.tag.rejected{background:#fff0ef;color:var(--red)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice{padding:11px 13px;background:#fff8e6;color:#815400;border-radius:9px;font-size:13px;margin:12px 0}.message{margin-top:12px;font-size:13px;white-space:pre-wrap}.message.error{color:var(--red)}.message.ok{color:var(--green)}@media(max-width:700px){.stats,.grid2{grid-template-columns:1fr}.panel{padding:16px}.wrap{margin:18px auto}}
+</style>
+</head>
+<body>
+<header><div><h1>Audenia Tracking · Administração</h1><p>Gestão de clientes, veículos, assinaturas e pagamentos</p></div><button id="logout" class="btn secondary hidden">Terminar sessão</button></header>
+<main class="wrap">
+<section id="loginBox" class="panel login"><h2>Acesso do administrador</h2><p class="muted">Entre com o e-mail e a palavra-passe da conta autorizada da Audenia.</p>
+<form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Entrar</button></form><div id="loginMsg" class="message"></div></section>
+<section id="dashboard" class="hidden">
+<div class="panel"><div class="topline"><div><h2>Visão geral</h2><span class="muted" id="adminEmail"></span></div><button class="btn secondary" id="refresh">Actualizar dados</button></div><div class="stats"><div class="stat"><b id="countClients">0</b><span>Clientes / empresas</span></div><div class="stat"><b id="countVehicles">0</b><span>Veículos registados</span></div><div class="stat"><b id="countDue">0</b><span>Assinaturas por regularizar</span></div></div></div>
+<div class="panel"><h2>Clientes e veículos</h2><div class="table-wrap"><table><thead><tr><th>Cliente / empresa</th><th>Veículo</th><th>Matrícula</th><th>Contacto</th><th>Plano</th><th>Estado</th><th>Vencimento</th></tr></thead><tbody id="clientsRows"><tr><td colspan="7">A carregar…</td></tr></tbody></table></div></div>
+<div class="panel"><h2>Assinaturas · activar ou restringir acesso</h2><div class="notice">Suspender uma assinatura restringe o acesso à plataforma. Não desliga nem bloqueia fisicamente o GPS instalado no veículo.</div><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>Plano</th><th>Mensalidade</th><th>Estado</th><th>Acção</th></tr></thead><tbody id="subsRows"></tbody></table></div></div>
+<div class="panel"><h2>Criar conta de cliente</h2><p class="muted">Apenas a administração Audenia pode criar contas. O cliente receberá um convite por e-mail para definir o acesso.</p><form id="newClientForm"><div class="grid2"><div class="field"><label for="clientCompanyName">Nome do cliente / empresa</label><input id="clientCompanyName" type="text" minlength="2" maxlength="120" required placeholder="Nome da empresa"></div><div class="field"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"></div></div><button class="btn" type="submit">Criar conta e enviar convite</button><div id="clientMsg" class="message"></div></form></div>
+<div class="panel"><h2>Criar assinatura para um veículo</h2><form id="newSubForm"><div class="grid2"><div class="field"><label>Cliente</label><select id="companySelect" required></select></div><div class="field"><label>Veículo</label><select id="vehicleSelect" required></select></div><div class="field"><label>Plano</label><select id="planSelect" required></select></div><div class="field"><label>Data de início</label><input id="startDate" type="date" required></div></div><button class="btn" type="submit">Criar assinatura</button><div id="subMsg" class="message"></div></form></div>
+<div class="panel"><h2>Pagamentos submetidos</h2><div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Meses</th><th>Método / referência</th><th>Estado</th><th>Acção</th></tr></thead><tbody id="paymentsRows"></tbody></table></div></div>
+</section>
+<div id="globalMsg" class="message"></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL="https://ykseorzdpqvivnlgydeh.supabase.co";
+const SUPABASE_KEY="sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let companies=[],vehicles=[],plans=[],subscriptions=[];
+const el=id=>document.getElementById(id);
+const fmtDate=v=>v?new Date(v).toLocaleDateString('pt-AO'):'—';
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function msg(id,text,error=false){el(id).textContent=text;el(id).className='message '+(error?'error':'ok')}
+function tag(status){return '<span class="tag '+esc(status)+'">'+esc(({active:'Activa',pending:'Pendente',expired:'Vencida',suspended:'Suspensa',cancelled:'Cancelada',confirmed:'Confirmado',rejected:'Rejeitado'}[status]||status))+'</span>'}
+async function showSession(session){
+ if(!session){el('loginBox').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logout').classList.add('hidden');return}
+ const {data:admin,error}=await db.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+ if(error||!admin){await db.auth.signOut();msg('loginMsg','Esta conta não tem permissões de administrador.',true);return}
+ el('loginBox').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');el('adminEmail').textContent=session.user.email||'';await loadData();
+}
+async function loadData(){
+ msg('globalMsg','A actualizar…');
+ const [c,v,p,s,pay]=await Promise.all([
+  db.from('companies').select('id,name,created_at').order('created_at',{ascending:false}),
+  db.from('Veículos').select('id,company_id,matricula,modelo,imei,Proprietária,Telefone'),
+  db.from('tracking_plans').select('code,name,monthly_price_kz,is_active').eq('is_active',true).order('monthly_price_kz'),
+  db.from('vehicle_subscriptions').select('*').order('created_at',{ascending:false}),
+  db.from('subscription_payments').select('*').order('submitted_at',{ascending:false})
+ ]);
+ for(const x of [c,v,p,s,pay]) if(x.error){msg('globalMsg','Erro ao carregar dados: '+x.error.message,true);return}
+ companies=c.data||[];vehicles=v.data||[];plans=p.data||[];subscriptions=s.data||[];
+ const due=subscriptions.filter(x=>['pending','expired','suspended'].includes(x.status)|| (x.expires_at&&new Date(x.expires_at)<new Date()&&x.status==='active')).length;
+ el('countClients').textContent=companies.length;el('countVehicles').textContent=vehicles.length;el('countDue').textContent=due;
+ renderClients();renderSubs();renderPayments(pay.data||[]);fillSelects();msg('globalMsg','Dados actualizados.');
+}
+function renderClients(){
+ const rows=[];
+ for(const co of companies){const vs=vehicles.filter(v=>v.company_id===co.id);if(!vs.length)rows.push('<tr><td>'+esc(co.name)+'</td><td colspan="6" class="muted">Sem veículo associado</td></tr>');
+ for(const v of vs){const sub=subscriptions.find(s=>s.vehicle_id===v.id);rows.push('<tr><td>'+esc(co.name)+'</td><td>'+esc(v.modelo||'—')+'</td><td>'+esc(v.matricula||'—')+'</td><td>'+esc(v.Telefone||'—')+'</td><td>'+esc(plans.find(p=>p.code===sub?.plan_code)?.name||sub?.plan_code||'Sem plano')+'</td><td>'+ (sub?tag(sub.status):'—')+'</td><td>'+fmtDate(sub?.expires_at)+'</td></tr>')}}
+ el('clientsRows').innerHTML=rows.join('')||'<tr><td colspan="7">Ainda não há clientes.</td></tr>';
+}
+function renderSubs(){
+ el('subsRows').innerHTML=subscriptions.map(s=>{const v=vehicles.find(x=>x.id===s.vehicle_id),co=companies.find(x=>x.id===s.company_id),pl=plans.find(x=>x.code===s.plan_code);return '<tr><td>'+esc(co?.name||'—')+'</td><td>'+esc(v?.matricula||v?.modelo||'—')+'</td><td>'+esc(pl?.name||s.plan_code)+'</td><td>'+Number(s.monthly_price_kz).toLocaleString('pt-AO')+' Kz</td><td>'+tag(s.status)+'</td><td><button class="btn secondary" data-status="active" data-id="'+s.id+'">Activar</button><button class="btn danger" data-status="suspended" data-id="'+s.id+'">Suspender</button></td></tr>'}).join('')||'<tr><td colspan="6">Nenhuma assinatura criada.</td></tr>';
+ el('subsRows').querySelectorAll('button[data-id]').forEach(b=>b.addEventListener('click',()=>setStatus(b.dataset.id,b.dataset.status)));
+}
+function renderPayments(items){
+ el('paymentsRows').innerHTML=items.map(p=>'<tr><td>'+fmtDate(p.submitted_at)+'</td><td>'+Number(p.amount_kz).toLocaleString('pt-AO')+' Kz</td><td>'+p.months_paid+'</td><td>'+esc(p.payment_method||'—')+' · '+esc(p.payment_reference||'—')+'</td><td>'+tag(p.status)+'</td><td>'+(p.status==='pending'?'<button class="btn" data-pay="'+p.id+'">Confirmar</button><button class="btn danger" data-reject="'+p.id+'">Rejeitar</button>':'—')+'</td></tr>').join('')||'<tr><td colspan="6">Nenhum pagamento submetido.</td></tr>';
+ el('paymentsRows').querySelectorAll('[data-pay]').forEach(b=>b.addEventListener('click',()=>reviewPayment(b.dataset.pay,'confirmed')));
+ el('paymentsRows').querySelectorAll('[data-reject]').forEach(b=>b.addEventListener('click',()=>reviewPayment(b.dataset.reject,'rejected')));
+}
+function fillSelects(){
+ el('companySelect').innerHTML=companies.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join('');
+ el('planSelect').innerHTML=plans.map(p=>'<option value="'+p.code+'">'+esc(p.name)+' — '+Number(p.monthly_price_kz).toLocaleString('pt-AO')+' Kz/mês</option>').join('');
+ const updateVehicles=()=>{const id=el('companySelect').value;const available=vehicles.filter(v=>v.company_id===id&&!subscriptions.some(s=>s.vehicle_id===v.id));el('vehicleSelect').innerHTML=available.map(v=>'<option value="'+v.id+'">'+esc(v.matricula||v.modelo||('Veículo '+v.id))+'</option>').join('');if(!available.length)el('vehicleSelect').innerHTML='<option value="">Sem veículos disponíveis</option>'};
+ el('companySelect').onchange=updateVehicles;updateVehicles();
+}
+async function setStatus(id,status){
+ if(!confirm(status==='suspended'?'Suspender o acesso desta assinatura?':'Activar esta assinatura?'))return;
+ const sub=subscriptions.find(x=>x.id===id);const patch={status,updated_at:new Date().toISOString()};
+ if(status==='active'&&!sub.expires_at){const now=new Date();patch.starts_at=now.toISOString();patch.expires_at=new Date(now.getFullYear(),now.getMonth()+1,now.getDate()).toISOString()}
+ const {error}=await db.from('vehicle_subscriptions').update(patch).eq('id',id);
+ if(error){msg('globalMsg','Não foi possível alterar: '+error.message,true);return}await loadData();
+}
+async function reviewPayment(id,status){
+ if(!confirm(status==='confirmed'?'Confirmar este pagamento e activar/renovar a assinatura?':'Rejeitar este pagamento?'))return;
+ const payment=(await db.from('subscription_payments').select('*').eq('id',id).single()).data;
+ if(!payment){msg('globalMsg','Pagamento não encontrado.',true);return}
+ const {error}=await db.from('subscription_payments').update({status,reviewed_at:new Date().toISOString()}).eq('id',id);
+ if(error){msg('globalMsg','Erro ao rever pagamento: '+error.message,true);return}
+ if(status==='confirmed'){
+  const sub=subscriptions.find(s=>s.id===payment.subscription_id);if(sub){const base=sub.expires_at&&new Date(sub.expires_at)>new Date()?new Date(sub.expires_at):new Date();const end=new Date(base);end.setMonth(end.getMonth()+payment.months_paid);const upd=await db.from('vehicle_subscriptions').update({status:'active',starts_at:sub.starts_at||new Date().toISOString(),expires_at:end.toISOString(),updated_at:new Date().toISOString()}).eq('id',sub.id);if(upd.error){msg('globalMsg','Pagamento confirmado, mas a renovação da assinatura falhou: '+upd.error.message,true);return}}
+ }
+ await loadData();
+}
+el('loginForm').addEventListener('submit',async e=>{e.preventDefault();msg('loginMsg','A entrar…');const {data,error}=await db.auth.signInWithPassword({email:el('email').value.trim(),password:el('password').value});if(error){msg('loginMsg','Não foi possível entrar: '+error.message,true);return}await showSession(data.session)});
+el('logout').addEventListener('click',async()=>{await db.auth.signOut();await showSession(null)});
+el('refresh').addEventListener('click',loadData);
+el('newClientForm').addEventListener('submit',async e=>{e.preventDefault();const button=el('newClientForm').querySelector('button[type="submit"]');button.disabled=true;msg('clientMsg','A criar conta e a enviar convite…');const company_name=el('clientCompanyName').value.trim(),email=el('clientEmail').value.trim();const {data,error}=await db.functions.invoke('create-client-account',{body:{company_name,email}});button.disabled=false;if(error){msg('clientMsg','Não foi possível criar a conta: '+(data?.error||error.message),true);return}if(data?.error){msg('clientMsg',data.error,true);return}msg('clientMsg','Conta criada. Convite enviado para '+email+'.');el('newClientForm').reset();await loadData();});
+el('newSubForm').addEventListener('submit',async e=>{e.preventDefault();const company_id=el('companySelect').value,vehicle_id=Number(el('vehicleSelect').value),plan=plans.find(p=>p.code===el('planSelect').value),start=new Date(el('startDate').value+'T00:00:00');if(!vehicle_id||!plan||isNaN(start.getTime())){msg('subMsg','Escolha cliente, veículo, plano e data válidos.',true);return}const end=new Date(start);end.setMonth(end.getMonth()+1);const {error}=await db.from('vehicle_subscriptions').insert({company_id,vehicle_id,plan_code:plan.code,monthly_price_kz:plan.monthly_price_kz,status:'active',starts_at:start.toISOString(),expires_at:end.toISOString()});if(error){msg('subMsg','Erro ao criar assinatura: '+error.message,true);return}msg('subMsg','Assinatura criada.');await loadData()});
+el('startDate').value=new Date().toISOString().slice(0,10);
+db.auth.getSession().then(({data})=>showSession(data.session));
+</script>
+</body></html>

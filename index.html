@@ -109,7 +109,17 @@ th{position:sticky;top:0;z-index:1}
 @media(max-width:1180px){.at-dashboard-grid{grid-template-columns:minmax(190px,.75fr) minmax(0,1.7fr)}.at-insights-column{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:760px){.at-dashboard{grid-template-columns:1fr;margin:16px auto 30px;gap:10px}.at-sidebar{position:static;min-height:0;padding:12px;border-radius:13px}.at-side-brand{padding:2px 6px 10px}.at-side-caption{display:none}.at-side-link{display:inline-flex;padding:9px 10px;margin:2px;font-size:.78rem}.at-sidebar-note{display:none}.at-dashboard-grid{grid-template-columns:1fr}.at-insights-column{grid-column:auto;grid-template-columns:1fr 1fr}.at-dashboard-top{padding:15px;align-items:flex-start}.at-top-pill{font-size:.65rem}.at-dashboard-top h2{font-size:1.2rem}.at-map-column #gpsMap{height:390px!important}.at-map-column #fleetSection form{grid-template-columns:1fr}}
 @media(max-width:430px){.at-insights-column{grid-template-columns:1fr}.at-top-pill{white-space:normal}}
-</style></head>
+</style><style id="audenia-tracking-live-metrics">
+.at-live-summary{background:linear-gradient(145deg,#123b4c,#102438)!important;border-color:#23636b!important}
+.at-metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.at-metric{padding:11px 10px;background:#091d30;border:1px solid #294a60;border-radius:9px;min-width:0}
+.at-metric span{display:block;color:#9db7c9;font-size:10px;line-height:1.35}
+.at-metric strong{display:block;margin-top:5px;color:#5ce4d2;font-size:23px;font-variant-numeric:tabular-nums}
+.at-metric-foot{margin:10px 0 0!important;color:#7f9eb3!important;font-size:10px!important}
+@media(max-width:760px){.at-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.at-metric{padding:9px 7px}.at-metric strong{font-size:20px}.at-metric span{font-size:9px}}
+@media(max-width:390px){.at-metric-grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
 <body>
 <header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
 <main>
@@ -350,7 +360,14 @@ th{position:sticky;top:0;z-index:1}
 <div style="align-self:end"><button type="submit">Guardar veículo</button></div>
 </form></section>
 </div>
-<aside class="at-insights-column"><section class="at-insight-card"><div class="at-insight-head"><span>⌁</span><small>PLANEAMENTO</small></div><h3>Rotas e percursos</h3><p>Os percursos serão apresentados quando houver posições GPS reais e histórico de deslocação.</p><div class="at-insight-state">A aguardar dados de percurso</div></section>
+<aside class="at-insights-column"><section class="at-insight-card at-live-summary" id="atLiveSummary">
+<div class="at-insight-head"><span>▥</span><small>RESUMO AO VIVO</small></div><h3>Indicadores da frota</h3>
+<div class="at-metric-grid">
+<div class="at-metric"><span>Veículos</span><strong id="atMetricVehicles">—</strong></div>
+<div class="at-metric"><span>Posições no mapa</span><strong id="atMetricPositions">—</strong></div>
+<div class="at-metric"><span>Com sinal recente</span><strong id="atMetricOnline">—</strong></div>
+</div><p class="at-metric-foot" id="atMetricUpdated">Aguardando consulta dos dados.</p>
+</section><section class="at-insight-card"><div class="at-insight-head"><span>⌁</span><small>PLANEAMENTO</small></div><h3>Rotas e percursos</h3><p>Os percursos serão apresentados quando houver posições GPS reais e histórico de deslocação.</p><div class="at-insight-state">A aguardar dados de percurso</div></section>
 <section class="at-insight-card"><div class="at-insight-head"><span>◉</span><small>ACTIVIDADE</small></div><h3>Estado dos veículos</h3><p>O estado de comunicação depende do último sinal recebido pelo servidor.</p><div class="at-insight-state">Sem indicadores fictícios</div></section>
 <section class="at-insight-card"><div class="at-insight-head"><span>⚙</span><small>ASSISTÊNCIA</small></div><h3>Manutenção GPS</h3><p>Os registos de avarias e reparações são geridos pela administração Audenia.</p><div class="at-insight-state">Gestão administrativa</div></section>
 <section class="at-insight-card at-help-card"><h3>Precisa de apoio?</h3><p>Contacte a equipa Audenia para assistência à sua frota e aos equipamentos GPS.</p></section></aside></div></div></section>
@@ -370,6 +387,16 @@ let gpsMarkers=null;
 const $=id=>document.getElementById(id);
 function message(text,type='ok'){const el=$('message');el.textContent=text;el.className='status '+type;}
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
+function updateFleetDashboardMetrics(){
+ const rows=[...$('vehicleRows').querySelectorAll('tr')];
+ const count=rows.filter(row=>row.querySelectorAll('td').length>0).length;
+ const online=rows.filter(row=>/Online\s*·/.test(row.cells?.[3]?.textContent||'')).length;
+ const positions=gpsMarkers&&typeof gpsMarkers.getLayers==='function'?gpsMarkers.getLayers().length:0;
+ $('atMetricVehicles').textContent=String(count);
+ $('atMetricPositions').textContent=String(positions);
+ $('atMetricOnline').textContent=String(online);
+ $('atMetricUpdated').textContent='Actualizado às '+new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',hour:'2-digit',minute:'2-digit'}).format(new Date())+' · dados consultados no sistema';
+}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
  hide('fleetDashboard',true);
@@ -405,7 +432,7 @@ async function loadBilling(){
   supabase.from('subscription_payments').select('id,company_id,subscription_id,amount_kz,months_paid,payment_method,payment_reference,status,submitted_at').order('submitted_at',{ascending:false})
  ]);
  const failed=[subsR,companiesR,vehiclesR,plansR,paymentsR].find(x=>x.error);
- if(failed){box.textContent='Não foi possível carregar toda a área de mensalidades: '+failed.error.message;box.className='status error';return;}
+ if(failed){box.textContent='Não foi possível carregar toda a área de mensalidades: '+failed.error.message;box.className='status error';updateFleetDashboardMetrics();return;}
  const companies=new Map((companiesR.data||[]).map(x=>[x.id,x.name]));
  const vehicles=new Map((vehiclesR.data||[]).map(x=>[x.id,[x.matricula,x.modelo].filter(Boolean).join(' · ')]));
  const plans=new Map((plansR.data||[]).map(x=>[x.code,x.name]));
@@ -519,7 +546,7 @@ async function loadGpsMap(){
  if(error){box.textContent='Não foi possível consultar posições GPS: '+error.message;box.className='status error';return;}
  const latest=new Map();
  (positions||[]).forEach(p=>{if(!latest.has(p.vehicle_id))latest.set(p.vehicle_id,p);});
- if(!latest.size){box.textContent='Ainda não foram recebidas posições GPS para esta empresa. O mapa está preparado, mas só mostrará veículos depois de o servidor GPS receber dados reais.';box.className='status';return;}
+ if(!latest.size){box.textContent='Ainda não foram recebidas posições GPS para esta empresa. O mapa está preparado, mas só mostrará veículos depois de o servidor GPS receber dados reais.';box.className='status';updateFleetDashboardMetrics();return;}
  const ids=[...latest.keys()];
  const {data:vehicles,error:vError}=await supabase.from('Veículos').select('id,matricula,modelo').in('id',ids);
  if(vError){box.textContent='As posições foram encontradas, mas não foi possível carregar os dados dos veículos: '+vError.message;box.className='status error';return;}
@@ -527,7 +554,7 @@ async function loadGpsMap(){
  const bounds=[];
  latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const marker=L.marker([lat,lng]).addTo(gpsMarkers);const title=names.get(id)||'Veículo';const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+title.replace(/[&<>"]/g,'')+'</strong><br>Velocidade: '+(Number(p.speed_kmh)||0)+' km/h<br>Última posição: '+when);bounds.push([lat,lng]);});
  if(bounds.length){gpsMap.fitBounds(bounds,{padding:[30,30],maxZoom:15});}
- box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';
+ box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';updateFleetDashboardMetrics();
 }
 $('refreshGpsMap').addEventListener('click',loadGpsMap);
 $('refreshVehicles').addEventListener('click',loadVehicles);
@@ -559,6 +586,7 @@ async function loadVehicles(){
  (data||[]).forEach(v=>{const tr=document.createElement('tr');[v.matricula,v.modelo,v.imei,gpsStatus(v.id),v.Proprietária,v.Telefone].forEach(val=>{const td=document.createElement('td');td.textContent=val||'—';tr.appendChild(td);});
  const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});
  $('emptyVehicles').classList.toggle('hidden',!!(data&&data.length));
+ updateFleetDashboardMetrics();
 }
 
 let selectedGpsDeviceId=null;

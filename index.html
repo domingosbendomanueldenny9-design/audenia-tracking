@@ -55,6 +55,29 @@ footer{background:#050d17;color:#93a9ba;border-top:1px solid #203447}
 .divider{border-color:#263b50}
 @media(max-width:600px){header{padding:12px 4%}nav{gap:4px}nav a{padding:7px 8px;font-size:.82rem}.hero{border-radius:19px}main{padding:22px 12px 48px}.card{padding:18px}}
 
+
+/* Correcção de contraste dos dados de pagamento no iPhone */
+#clientPaymentsSection > .card{
+ background:#f1f8f9!important;
+ color:#142b3d!important;
+ border:1px solid #a9cbd0!important;
+}
+#clientPaymentsSection > .card h3,
+#clientPaymentsSection > .card p,
+#clientPaymentsSection > .card strong,
+#clientPaymentsSection > .card span,
+#clientPaymentsSection > .card small{
+ color:#142b3d!important;
+ opacity:1!important;
+}
+#clientPaymentsSection > .card p{line-height:1.65}
+#clientPaymentsSection > .card p strong{font-weight:850;color:#092c48!important}
+#clientPaymentsSection > .card p span{font-weight:750;color:#075b78!important;overflow-wrap:anywhere}
+@media(max-width:600px){
+ #clientPaymentsSection > .card{padding:18px!important;border-radius:16px!important}
+ #clientPaymentsSection > .card p{font-size:15px!important}
+ #clientPaymentsSection > .card p span{font-size:18px!important}
+}
 </style>
 
 <!-- AUDENIA_VISUAL_REFRESH_2026 -->

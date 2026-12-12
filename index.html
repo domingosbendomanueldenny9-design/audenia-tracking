@@ -1291,6 +1291,63 @@ th{position:sticky;top:0;z-index:1}
 #gpsAdminCard .at-gps-inventory-toolbar input:focus-visible,#gpsAdminCard .at-gps-inventory-toolbar select:focus-visible,#gpsAdminCard .at-gps-inventory-toolbar button:focus-visible{outline:3px solid #45d9d0;outline-offset:2px}
 @media(max-width:650px){#gpsAdminCard .at-gps-inventory-toolbar{grid-template-columns:1fr;padding:12px}#gpsAdminCard .at-gps-inventory-toolbar button{width:100%}}
 </style>
+
+<style id="audenia-tracking-gps-dashboard-cards-2026">
+/* Hierarquia e legibilidade dos indicadores GPS — CSS apenas; dados e operações preservados */
+#gpsAdminCard .at-gps-inventory-summary{align-items:stretch;gap:12px;margin:18px 0 20px}
+#gpsAdminCard .at-gps-inventory-stat{
+ display:flex;min-height:104px;flex-direction:column;justify-content:space-between;
+ padding:15px 15px 13px;border:1px solid #35566d;border-top-width:3px;
+ border-radius:14px;background:linear-gradient(145deg,#183b54 0%,#10283d 100%);
+ box-shadow:0 9px 22px #02091430;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease
+}
+#gpsAdminCard .at-gps-inventory-stat:first-child{border-top-color:#19c6bd}
+#gpsAdminCard .at-gps-inventory-stat.is-available{border-top-color:#2dd4a4}
+#gpsAdminCard .at-gps-inventory-stat.is-installed{border-top-color:#38bdf8}
+#gpsAdminCard .at-gps-inventory-stat.is-maintenance{border-top-color:#fbbf24}
+#gpsAdminCard .at-gps-inventory-stat.is-faulty{border-top-color:#fb7185}
+#gpsAdminCard .at-gps-inventory-stat span{color:#c5d9e6;font-size:.76rem;font-weight:800;letter-spacing:.01em}
+#gpsAdminCard .at-gps-inventory-stat strong{margin-top:12px;color:#fff;font-size:clamp(1.55rem,2.4vw,1.9rem);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#gpsAdminCard .at-gps-history-toolbar{gap:15px;padding:16px;margin:16px 0 14px;border-color:#36576e;background:linear-gradient(145deg,#122f45,#0b1c2c);box-shadow:0 8px 20px #02091422}
+#gpsAdminCard .at-gps-history-summary{gap:10px}
+#gpsAdminCard .at-gps-history-stat{justify-content:center;min-height:76px;padding:11px 12px;border-color:#35546a;background:#0a2031}
+#gpsAdminCard .at-gps-history-stat small{color:#bfd2df;font-size:.72rem;font-weight:750;line-height:1.4}
+#gpsAdminCard .at-gps-history-stat strong{margin-top:3px;color:#65e4d7;font-size:1.5rem;font-weight:900;line-height:1.1}
+#gpsFleetReportMetrics{align-items:stretch;gap:13px;margin:16px 0}
+#gpsFleetReportMetrics>.card{display:flex;min-height:112px;flex-direction:column;justify-content:space-between;padding:17px!important;border:1px solid #365a70!important;border-top:3px solid #19aeb0!important;border-radius:14px!important;background:linear-gradient(145deg,#183b54,#10283d)!important;box-shadow:0 9px 22px #0209142b!important}
+#gpsFleetReportMetrics strong{color:#c5d9e6;font-size:.78rem;line-height:1.45}
+#gpsFleetReportMetrics h2{margin:12px 0 0!important;color:#fff!important;font-size:clamp(1.45rem,2.6vw,1.9rem)!important;font-weight:900;line-height:1.1;font-variant-numeric:tabular-nums}
+@media(hover:hover){
+ #gpsAdminCard .at-gps-inventory-stat:hover,#gpsFleetReportMetrics>.card:hover{transform:translateY(-2px);border-color:#4d8797;box-shadow:0 13px 26px #02091445}
+}
+@media(max-width:760px){
+ #gpsAdminCard .at-gps-inventory-summary{gap:9px;margin:14px 0 17px}
+ #gpsAdminCard .at-gps-inventory-stat{min-height:91px;padding:12px}
+ #gpsAdminCard .at-gps-inventory-stat:first-child{grid-column:1/-1;min-height:84px}
+ #gpsAdminCard .at-gps-inventory-stat span{font-size:.72rem}
+ #gpsAdminCard .at-gps-inventory-stat strong{font-size:1.55rem}
+ #gpsAdminCard .at-gps-history-toolbar{padding:12px;gap:12px}
+ #gpsAdminCard .at-gps-history-summary{gap:7px}
+ #gpsAdminCard .at-gps-history-stat{min-height:70px;padding:9px 8px}
+ #gpsAdminCard .at-gps-history-stat small{font-size:.66rem}
+ #gpsAdminCard .at-gps-history-stat strong{font-size:1.3rem}
+ #gpsFleetReportMetrics{gap:9px}
+ #gpsFleetReportMetrics>.card{min-height:98px;padding:13px!important}
+}
+@media(max-width:390px){
+ #gpsAdminCard .at-gps-inventory-stat{min-height:84px;padding:10px}
+ #gpsAdminCard .at-gps-inventory-stat:first-child{min-height:78px}
+ #gpsAdminCard .at-gps-inventory-stat strong{font-size:1.4rem}
+ #gpsAdminCard .at-gps-history-summary{grid-template-columns:1fr}
+ #gpsAdminCard .at-gps-history-stat{min-height:62px}
+ #gpsFleetReportMetrics{grid-template-columns:1fr}
+ #gpsFleetReportMetrics>.card{min-height:88px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gpsAdminCard .at-gps-inventory-stat,#gpsFleetReportMetrics>.card{transition:none}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

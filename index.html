@@ -452,6 +452,140 @@ th{position:sticky;top:0;z-index:1}
   #fleetDashboard .at-insights-column .at-insight-card:hover{transform:none}
 }
 </style>
+
+<style id="audenia-tracking-map-controls-polish">
+/* Mapa GPS: cabeçalho, acções e legenda com hierarquia visual */
+#gpsMapSection{
+  position:relative;
+  overflow:hidden;
+  background:linear-gradient(155deg,#10283e 0%,#0b1c2d 100%)!important;
+  border:1px solid #31536b!important;
+  box-shadow:0 18px 42px #0003!important;
+}
+#gpsMapSection>.actions{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  padding:2px 0 14px;
+  margin-bottom:12px;
+  border-bottom:1px solid #29465f;
+}
+#gpsMapSection>.actions h2{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  color:#f4fbff!important;
+  font-size:clamp(1.05rem,2vw,1.35rem)!important;
+  font-weight:850;
+  letter-spacing:-.02em;
+}
+#gpsMapSection>.actions h2:before{
+  content:"";
+  width:5px;
+  height:27px;
+  flex:0 0 5px;
+  border-radius:8px;
+  background:linear-gradient(180deg,#5cf2df,#16aeb2);
+  box-shadow:0 0 14px #20d6c255;
+}
+#refreshGpsMap{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:44px;
+  padding:10px 17px;
+  border:1px solid #36bdb8!important;
+  border-radius:11px!important;
+  background:linear-gradient(135deg,#147f88,#10566d)!important;
+  color:#f2fffe!important;
+  font-size:.82rem;
+  font-weight:850;
+  letter-spacing:.01em;
+  box-shadow:0 7px 18px #06121d66,inset 0 1px #ffffff20;
+  transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+#refreshGpsMap:before{content:"↻";font-size:1.15rem;line-height:1}
+#refreshGpsMap:hover{transform:translateY(-1px);filter:brightness(1.12);box-shadow:0 10px 22px #06121d88}
+#refreshGpsMap:active{transform:translateY(0)}
+#refreshGpsMap:focus-visible{outline:3px solid #75f4e4!important;outline-offset:3px}
+#gpsMapSection #gpsMapMessage{
+  margin:0 0 12px;
+  padding:10px 13px;
+  border:1px solid #31566b;
+  border-radius:10px;
+  background:#0b2032;
+  color:#c8e3ef;
+  font-size:.8rem;
+  line-height:1.5;
+}
+#gpsMapSection .at-map-legend{
+  align-items:center;
+  gap:9px 17px;
+  margin:0 0 12px;
+  padding:11px 13px;
+  border:1px solid #29475c;
+  border-radius:11px;
+  background:linear-gradient(100deg,#102c40,#0b2032);
+  color:#d7e8f1;
+  font-size:.76rem;
+  font-weight:700;
+}
+#gpsMapSection .at-map-legend span{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+#gpsMapSection .at-map-legend .at-gps-marker{
+  width:12px;
+  height:12px;
+  flex:0 0 12px;
+  border:2px solid #f4ffff;
+}
+#gpsMapSection #gpsMap{
+  overflow:hidden;
+  min-height:420px;
+  border:1px solid #3b6177!important;
+  border-radius:14px!important;
+  background:#dce8ed;
+  box-shadow:0 12px 28px #0004,inset 0 0 0 1px #ffffff22;
+}
+#gpsMapSection>.muted{
+  margin:12px 2px 0;
+  color:#9db8c9!important;
+  font-size:.75rem;
+  line-height:1.55;
+}
+#gpsMap .leaflet-control-zoom a{
+  color:#12334a!important;
+  border-color:#c5d8e1!important;
+}
+#gpsMap .leaflet-popup-content-wrapper{
+  border:1px solid #c6dce3;
+  box-shadow:0 8px 24px #10283e33;
+}
+#gpsMap .leaflet-popup-content{
+  margin:13px 16px;
+  color:#17344a;
+  font-size:13px;
+}
+@media(max-width:600px){
+  #gpsMapSection>.actions{align-items:stretch;flex-direction:column;gap:10px}
+  #gpsMapSection>.actions h2{font-size:1.08rem!important}
+  #refreshGpsMap{width:100%;min-height:46px}
+  #gpsMapSection .at-map-legend{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:11px}
+  #gpsMapSection #gpsMap{min-height:390px;border-radius:12px!important}
+}
+@media(max-width:360px){
+  #gpsMapSection .at-map-legend{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  #refreshGpsMap{transition:none}
+  #refreshGpsMap:hover{transform:none}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

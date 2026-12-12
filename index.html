@@ -56,6 +56,40 @@ footer{background:#050d17;color:#93a9ba;border-top:1px solid #203447}
 @media(max-width:600px){header{padding:12px 4%}nav{gap:4px}nav a{padding:7px 8px;font-size:.82rem}.hero{border-radius:19px}main{padding:22px 12px 48px}.card{padding:18px}}
 
 </style>
+
+<!-- AUDENIA_VISUAL_REFRESH_2026 -->
+<style>
+/* AUDENIA TRACKING — acabamento visual responsivo */
+:root{--at-bg:#071321;--at-panel:#102237;--at-line:#29445b;--at-accent:#20d6c2}
+body{background:linear-gradient(180deg,#071321 0%,#0b1928 48%,#081522 100%)}
+main{width:min(1280px,100%);margin-inline:auto}
+header{gap:12px}
+.hero{isolation:isolate;min-height:310px;display:flex;flex-direction:column;justify-content:center}
+.hero .actions{gap:12px}
+.card{backdrop-filter:blur(8px)}
+.grid{align-items:stretch}
+.grid>.card,.grid>article.card{height:100%}
+input,select,textarea{min-height:46px}
+button,.btn{min-height:44px;letter-spacing:.01em}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #20d6c2;outline-offset:2px}
+.table-wrap{border:1px solid #29445b;border-radius:12px}
+table{border-radius:12px;overflow:hidden}
+th{position:sticky;top:0;z-index:1}
+.status{line-height:1.5}
+@media(max-width:680px){
+ header{align-items:flex-start}
+ nav{width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+ nav a{white-space:nowrap}
+ .hero{min-height:0;padding:26px 20px}
+ .hero h1{font-size:clamp(2rem,10vw,3rem)}
+ .actions>*{flex:1 1 100%;text-align:center}
+ .grid{grid-template-columns:minmax(0,1fr)}
+ .card{padding:17px}
+ input,select,textarea{font-size:16px}
+ .table-wrap{margin-inline:-4px}
+}
+
+</style>
 </head>
 <body>
 <header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>

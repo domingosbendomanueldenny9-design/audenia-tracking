@@ -1266,6 +1266,21 @@ th{position:sticky;top:0;z-index:1}
  #gpsDeviceProfilePanel .at-gps-profile-item{padding:10px}
 }
 </style>
+
+<style id="audenia-tracking-inventory-guide-2026">
+/* Legenda visual para leitura rápida dos estados; não altera classificação nem dados. */
+#gpsAdminCard .at-gps-inventory-guide{display:flex;flex-wrap:wrap;align-items:center;gap:9px 15px;margin:0 0 13px;padding:12px 14px;border:1px solid #294b62;border-radius:12px;background:linear-gradient(110deg,#0c2031,#102a3d)}
+#gpsAdminCard .at-gps-inventory-guide-title{flex-basis:100%;color:#6fe1d8;font-size:.66rem;font-weight:900;letter-spacing:.13em}
+#gpsAdminCard .at-gps-inventory-guide>span:not(.at-gps-inventory-guide-title){display:inline-flex;align-items:center;gap:7px;color:#d7e7f0;font-size:.75rem;font-weight:700;line-height:1.4}
+.at-gps-guide-dot{width:9px;height:9px;flex:0 0 9px;border-radius:50%;box-shadow:0 0 0 3px #ffffff0b}
+.at-gps-guide-dot.is-available{background:#2dd4a4}.at-gps-guide-dot.is-installed{background:#38bdf8}.at-gps-guide-dot.is-maintenance{background:#fbbf24}.at-gps-guide-dot.is-faulty{background:#fb7185}
+#gpsAdminCard #gpsInventoryRows tr{border-left:2px solid transparent}
+#gpsAdminCard #gpsInventoryRows tr:has(.at-gps-state-available){border-left-color:#2dd4a4}
+#gpsAdminCard #gpsInventoryRows tr:has(.at-gps-state-installed){border-left-color:#38bdf8}
+#gpsAdminCard #gpsInventoryRows tr:has(.at-gps-state-maintenance){border-left-color:#fbbf24}
+#gpsAdminCard #gpsInventoryRows tr:has(.at-gps-state-faulty){border-left-color:#fb7185}
+@media(max-width:600px){#gpsAdminCard .at-gps-inventory-guide{display:grid;grid-template-columns:1fr;gap:8px;padding:12px}#gpsAdminCard .at-gps-inventory-guide-title{margin-bottom:1px}}
+</style>
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
@@ -1302,6 +1317,13 @@ th{position:sticky;top:0;z-index:1}
  <div class="at-gps-inventory-stat is-installed"><span>Instalados</span><strong id="gpsInventoryInstalled">—</strong></div>
  <div class="at-gps-inventory-stat is-maintenance"><span>Em manutenção</span><strong id="gpsInventoryMaintenance">—</strong></div>
  <div class="at-gps-inventory-stat is-faulty"><span>Avariados</span><strong id="gpsInventoryFaulty">—</strong></div>
+</div>
+<div class="at-gps-inventory-guide" aria-label="Legenda dos estados dos equipamentos">
+ <span class="at-gps-inventory-guide-title">IDENTIFICAÇÃO RÁPIDA</span>
+ <span><i class="at-gps-guide-dot is-available"></i>Disponível — pronto para instalação</span>
+ <span><i class="at-gps-guide-dot is-installed"></i>Instalado — associado a um veículo</span>
+ <span><i class="at-gps-guide-dot is-maintenance"></i>Em manutenção — intervenção em curso</span>
+ <span><i class="at-gps-guide-dot is-faulty"></i>Avariado — requer avaliação</span>
 </div>
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th><th>Gestão</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="8">A carregar inventário...</td></tr></tbody></table></div>
 <div id="gpsDeviceProfilePanel" class="card hidden" aria-live="polite">

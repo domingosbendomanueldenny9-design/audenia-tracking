@@ -1135,6 +1135,23 @@ th{position:sticky;top:0;z-index:1}
 .at-gps-state-available{background:#123d36;color:#9cf5d5;border-color:#237c66}.at-gps-state-installed{background:#12364c;color:#a9e5ff;border-color:#287aa2}.at-gps-state-maintenance{background:#493719;color:#ffe2a0;border-color:#9c7025}.at-gps-state-faulty{background:#4b2530;color:#ffc0cb;border-color:#a64b60}.at-gps-state-deactivated{background:#303b49;color:#d1dbe5;border-color:#64748b}
 @media(max-width:760px){.at-gps-inventory-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.at-gps-inventory-stat:first-child{grid-column:1/-1}}
 @media(max-width:390px){.at-gps-inventory-stat{padding:11px}.at-gps-inventory-stat strong{font-size:1.35rem}.at-gps-inventory-stat span{font-size:.68rem}}
+</style><style id="audenia-tracking-gps-registration-polish-2026">
+#gpsAdminCard .at-gps-register-intro{margin:12px 0 15px;padding:13px 15px;border-left:3px solid #21c7bd;border-radius:0 10px 10px 0;background:#0b2030}
+#gpsAdminCard .at-gps-register-intro>span{display:block;color:#67e2d8;font-size:.68rem;font-weight:900;letter-spacing:.12em}
+#gpsAdminCard .at-gps-register-intro p{margin:5px 0 0;color:#c0d4e1;font-size:.82rem;line-height:1.55}
+#gpsAdminCard .at-gps-register-form{gap:13px}
+#gpsAdminCard .at-gps-register-field{min-width:0;padding:12px;border:1px solid #2d4d64;border-radius:12px;background:#122c42}
+#gpsAdminCard .at-gps-register-field label{display:block;margin:0 0 7px;color:#d9edf5;font-size:.8rem;font-weight:800}
+#gpsAdminCard .at-gps-register-field input,#gpsAdminCard .at-gps-register-field select{width:100%;min-height:47px;box-sizing:border-box;border-radius:9px!important}
+#gpsAdminCard .at-gps-register-submit{display:flex;flex-direction:column;justify-content:center;gap:7px;min-width:0}
+#gpsAdminCard .at-gps-register-submit button{min-height:49px}
+#gpsAdminCard .at-gps-register-submit small{color:#a9c2d2;font-size:.72rem;line-height:1.45}
+#gpsAdminCard .at-gps-assignment-preview{display:flex;flex-direction:column;gap:5px;margin-top:13px;padding:12px 14px;border:1px dashed #557085;border-radius:11px;background:#0c2031}
+#gpsAdminCard .at-gps-assignment-preview strong{color:#d9e9f2;font-size:.8rem}
+#gpsAdminCard .at-gps-assignment-preview span{color:#a9c2d2;font-size:.76rem;line-height:1.5;overflow-wrap:anywhere}
+#gpsAdminCard .at-gps-assignment-preview.is-ready{border-style:solid;border-color:#258d80;background:#10352f}
+#gpsAdminCard .at-gps-assignment-preview.is-ready strong{color:#9af0dc}
+@media(max-width:760px){#gpsAdminCard .at-gps-register-form{grid-template-columns:1fr}#gpsAdminCard .at-gps-register-submit button{width:100%}}
 </style></head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
@@ -1150,14 +1167,16 @@ th{position:sticky;top:0;z-index:1}
 <h2>Registar equipamento GPS</h2>
 <p class="muted">Área exclusiva da administração Audenia. Associe o IMEI ao veículo correcto. O cliente não tem acesso a este registo.</p>
 <div id="gpsAdminMessage" class="status hidden"></div>
-<form id="gpsAdminForm" class="grid">
-<div><label for="gpsAdminCompany">Empresa</label><select id="gpsAdminCompany" required><option value="">A carregar empresas...</option></select></div>
-<div><label for="gpsAdminVehicle">Veículo</label><select id="gpsAdminVehicle" required><option value="">Seleccione primeiro a empresa</option></select></div>
-<div><label for="gpsAdminImei">IMEI do equipamento</label><input id="gpsAdminImei" inputmode="numeric" pattern="[0-9]{14,16}" minlength="14" maxlength="16" required placeholder="14 a 16 algarismos"></div>
-<div><label for="gpsAdminModel">Modelo do GPS</label><input id="gpsAdminModel" maxlength="80" placeholder="Ex.: C32 / outro modelo"></div>
-<div><label for="gpsAdminProtocol">Protocolo</label><select id="gpsAdminProtocol"><option value="auto">Automático</option><option value="gt06">GT06</option><option value="h02">H02</option><option value="tk103">TK103</option><option value="osmand">OsmAnd</option></select></div>
-<div><button type="submit" id="gpsAdminSave">Registar equipamento</button></div>
+<div class="at-gps-register-intro"><span>PROCESSO DE REGISTO</span><p>Seleccione primeiro a empresa, depois o veículo e, por fim, introduza os dados do equipamento GPS.</p></div>
+<form id="gpsAdminForm" class="grid at-gps-register-form">
+<div class="at-gps-register-field"><label for="gpsAdminCompany">1. Empresa</label><select id="gpsAdminCompany" required><option value="">A carregar empresas...</option></select></div>
+<div class="at-gps-register-field"><label for="gpsAdminVehicle">2. Veículo</label><select id="gpsAdminVehicle" required><option value="">Seleccione primeiro a empresa</option></select></div>
+<div class="at-gps-register-field"><label for="gpsAdminImei">3. IMEI do equipamento</label><input id="gpsAdminImei" inputmode="numeric" pattern="[0-9]{14,16}" minlength="14" maxlength="16" required placeholder="14 a 16 algarismos"></div>
+<div class="at-gps-register-field"><label for="gpsAdminModel">4. Modelo do GPS</label><input id="gpsAdminModel" maxlength="80" placeholder="Ex.: C32 / outro modelo"></div>
+<div class="at-gps-register-field"><label for="gpsAdminProtocol">5. Protocolo</label><select id="gpsAdminProtocol"><option value="auto">Automático</option><option value="gt06">GT06</option><option value="h02">H02</option><option value="tk103">TK103</option><option value="osmand">OsmAnd</option></select></div>
+<div class="at-gps-register-submit"><button type="submit" id="gpsAdminSave">Registar equipamento GPS</button><small>Confirme a empresa e o veículo antes de guardar.</small></div>
 </form>
+<div id="gpsAdminAssignmentPreview" class="at-gps-assignment-preview" aria-live="polite"><strong>Pré-visualização da associação</strong><span>Seleccione uma empresa e um veículo para confirmar a associação.</span></div>
 <div class="divider"></div>
 <h2>Inventário de equipamentos GPS</h2>
 <p class="muted">Consulta exclusiva da administração. Os IMEI são apresentados parcialmente ocultos. Nenhum equipamento ou histórico será alterado nesta área.</p>
@@ -1899,8 +1918,21 @@ function updateGpsAdminVehicles(){
  const matches=gpsAdminVehicles.filter(v=>v.company_id===companyId);
  const first=document.createElement('option');first.value='';first.textContent=matches.length?'Seleccione o veículo':'Não existem veículos nesta empresa';vehicle.appendChild(first);
  matches.forEach(v=>{const o=document.createElement('option');o.value=String(v.id);o.textContent=[v.matricula,v.modelo].filter(Boolean).join(' · ')||('Veículo #'+v.id);vehicle.appendChild(o);});
+ updateGpsAdminAssignmentPreview();
+}
+function updateGpsAdminAssignmentPreview(){
+ const box=$('gpsAdminAssignmentPreview'),company=$('gpsAdminCompany'),vehicle=$('gpsAdminVehicle');
+ if(!box||!company||!vehicle)return;
+ const companyName=company.selectedOptions[0]?.textContent||'',vehicleName=vehicle.selectedOptions[0]?.textContent||'';
+ const valid=!!company.value&&!!vehicle.value;
+ box.classList.toggle('is-ready',valid);
+ box.replaceChildren();
+ const title=document.createElement('strong');title.textContent=valid?'Associação seleccionada':'Pré-visualização da associação';
+ const detail=document.createElement('span');detail.textContent=valid?companyName+' · '+vehicleName:'Seleccione uma empresa e um veículo para confirmar a associação.';
+ box.append(title,detail);
 }
 $('gpsAdminCompany').addEventListener('change',updateGpsAdminVehicles);
+$('gpsAdminVehicle').addEventListener('change',updateGpsAdminAssignmentPreview);
 $('gpsAdminForm').addEventListener('submit',async e=>{
  e.preventDefault();const btn=$('gpsAdminSave'),msg=$('gpsAdminMessage');
  btn.disabled=true;msg.textContent='A validar e registar o equipamento...';msg.className='status';

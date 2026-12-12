@@ -167,6 +167,19 @@ th{position:sticky;top:0;z-index:1}
 .at-chart-empty,.at-chart-foot{font-size:10px!important;color:#819db2!important;line-height:1.5}
 .at-chart-foot{margin:12px 0 0!important}
 </style>
+<style id="audenia-tracking-vehicle-cards">
+.at-vehicle-cards{display:grid;grid-template-columns:1fr;gap:9px;margin:14px 0}
+.at-vehicle-card{min-width:0;padding:13px;background:linear-gradient(145deg,#102b42,#0b1c2d);border:1px solid #29465f;border-radius:12px}
+.at-vehicle-card-head{display:flex;justify-content:space-between;align-items:center;gap:9px;flex-wrap:wrap}
+.at-vehicle-card-head strong{font-size:1rem;color:#f1f8ff;overflow-wrap:anywhere}
+.at-vehicle-badge{display:inline-flex;align-items:center;padding:5px 8px;border-radius:20px;font-size:.68rem;font-weight:800;background:#27394a;color:#d5e4ef}
+.at-vehicle-badge.is-online{background:#123d38;color:#7ce7ce;border:1px solid #28685c}
+.at-vehicle-badge.is-stale{background:#46351e;color:#ffd18a;border:1px solid #795b2b}
+.at-vehicle-model{margin:5px 0 11px;color:#a9bfd0;font-size:.82rem}
+.at-vehicle-detail{display:flex;justify-content:space-between;gap:8px;align-items:center;padding-top:9px;border-top:1px solid #29445b;font-size:.72rem;color:#8faabe}
+.at-vehicle-detail strong{color:#dceaf4;text-align:right;font-variant-numeric:tabular-nums}
+</style>
+
 </head>
 <body>
 <header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
@@ -397,7 +410,7 @@ th{position:sticky;top:0;z-index:1}
 <a class="at-side-link active" href="#gpsMapSection">⌖ <span>Mapa em tempo real</span></a><a class="at-side-link" href="#vehiclesCard">▣ <span>Veículos</span></a><a class="at-side-link" href="#fleetSection">＋ <span>Registar veículo</span></a><a class="at-side-link" href="#profileCard">◉ <span>A minha conta</span></a>
 <div class="at-sidebar-note"><span class="at-live-dot"></span> Plataforma ligada<br><small>O sinal depende dos equipamentos e do servidor GPS.</small></div></aside>
 <div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow">CENTRO DE OPERAÇÕES</div><h2>Painel da frota</h2><p>Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
-<div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
+<div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div id="vehicleCardsGrid" class="at-vehicle-cards hidden" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
 </div><div class="at-map-column"><section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div class="at-map-legend" aria-label="Legenda do mapa"><span><i class="at-gps-marker is-moving"></i> Em movimento</span><span><i class="at-gps-marker is-stopped"></i> Parado</span></div><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
 <section class="card hidden" id="fleetSection"><h2 id="frota">Registar veículo</h2><form id="vehicleForm" class="grid">
 <div><label for="matricula">Matrícula</label><input id="matricula" required placeholder="Ex.: LD-00-00-AA"></div>
@@ -645,13 +658,27 @@ async function loadVehicles(){
   const seen=new Date(device.last_seen_at);
   if(Number.isNaN(seen.getTime()))return 'Data de comunicação inválida';
   const age=Date.now()-seen.getTime();
-  const stamp=new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(seen);
-  return (age<=15*60*1000?'Online':'Sem comunicação recente')+' · '+stamp;
- }
- const body=$('vehicleRows');body.replaceChildren();
- (data||[]).forEach(v=>{const tr=document.createElement('tr');[v.matricula,v.modelo,v.imei,gpsStatus(v.id),v.Proprietária,v.Telefone].forEach(val=>{const td=document.createElement('td');td.textContent=val||'—';tr.appendChild(td);});
- const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);});
+  const stamp=new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(s const body=$('vehicleRows');body.replaceChildren();
+ const cards=$('vehicleCardsGrid');cards.replaceChildren();
+ (data||[]).forEach(v=>{
+  const status=gpsStatus(v.id),device=devices.get(v.id);
+  const card=document.createElement('article');card.className='at-vehicle-card';
+  const head=document.createElement('div');head.className='at-vehicle-card-head';
+  const title=document.createElement('strong');title.textContent=v.matricula||'Matrícula não indicada';
+  const badge=document.createElement('span');badge.className='at-vehicle-badge '+(/^Online/.test(status)?'is-online':(/^Sem comunicação/.test(status)?'is-stale':'is-other'));badge.textContent=status.split(' · ')[0];
+  head.append(title,badge);
+  const model=document.createElement('p');model.className='at-vehicle-model';model.textContent=v.modelo||'Modelo não indicado';
+  const detail=document.createElement('div');detail.className='at-vehicle-detail';
+  const last=document.createElement('span');last.textContent='Última comunicação';
+  const stamp=document.createElement('strong');
+  if(device?.last_seen_at&&!Number.isNaN(new Date(device.last_seen_at).getTime()))stamp.textContent=new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(device.last_seen_at));
+  else stamp.textContent=device?'À espera do primeiro sinal':'GPS não configurado';
+  detail.append(last,stamp);card.append(head,model,detail);cards.appendChild(card);
+  const tr=document.createElement('tr');[v.matricula,v.modelo,v.imei,status,v.Proprietária,v.Telefone].forEach(val=>{const td=document.createElement('td');td.textContent=val||'—';tr.appendChild(td);});
+  const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);
+ });
  $('emptyVehicles').classList.toggle('hidden',!!(data&&data.length));
+ cards.classList.toggle('hidden',!(data&&data.length));
  updateFleetDashboardMetrics();
 }
 

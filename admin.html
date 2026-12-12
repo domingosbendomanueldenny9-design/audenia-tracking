@@ -7,6 +7,30 @@
 :root{--navy:#071b3d;--blue:#0756b7;--cyan:#19bfff;--ink:#13223a;--muted:#64748b;--line:#dce6f2;--bg:#f3f7fc;--white:#fff;--red:#b42318;--green:#067647}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px Arial,sans-serif}header{background:var(--navy);color:#fff;padding:20px 5%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{font-size:21px;margin:0}header p{margin:5px 0 0;color:#c9dcf5;font-size:13px}.wrap{max-width:1150px;margin:28px auto;padding:0 16px}.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:22px;box-shadow:0 8px 28px #0a2c5a0b;margin-bottom:18px}.hidden{display:none!important}h2{font-size:19px;margin:0 0 16px}.muted{color:var(--muted)}.login{max-width:440px;margin:50px auto}.field{margin:12px 0}.field label{display:block;font-weight:700;font-size:13px;margin-bottom:6px}.field input,.field select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:8px;font:inherit;background:#fff}.btn{border:0;border-radius:8px;padding:11px 15px;background:var(--blue);color:#fff;font-weight:700;cursor:pointer}.btn.secondary{background:#e8f1fb;color:var(--navy)}.btn.danger{background:#fff0ef;color:var(--red)}.btn:disabled{opacity:.5;cursor:not-allowed}.topline{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.stat{padding:16px;border-radius:12px;background:#eef6ff}.stat b{display:block;font-size:26px;color:var(--navy)}.stat span{font-size:12px;color:var(--muted)}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;min-width:680px}th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}th{color:var(--muted);font-size:12px}td button{margin:2px}.tag{display:inline-block;padding:4px 8px;border-radius:20px;background:#edf2f7;font-size:11px;font-weight:700}.tag.active,.tag.confirmed{background:#e8f7ef;color:var(--green)}.tag.suspended,.tag.expired,.tag.rejected{background:#fff0ef;color:var(--red)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}.notice{padding:11px 13px;background:#fff8e6;color:#815400;border-radius:9px;font-size:13px;margin:12px 0}.message{margin-top:12px;font-size:13px;white-space:pre-wrap}.message.error{color:var(--red)}.message.ok{color:var(--green)}@media(max-width:700px){.stats,.grid2{grid-template-columns:1fr}.panel{padding:16px}.wrap{margin:18px auto}}
 </style>
+
+<!-- AUDENIA_VISUAL_REFRESH_2026 -->
+<style>
+/* AUDENIA TRACKING ADMIN — acabamento e acessibilidade */
+:root{--navy:#071321;--teal:#20d6c2;--ink:#e8f1fa;--muted:#9aafc2;--line:#29445b}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,#071321,#0c1a2a);color:#e8f1fa;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);box-shadow:0 8px 28px #0004}
+main{max-width:1280px}
+.card,.panel{background:#102237;border:1px solid #29445b;border-radius:18px;box-shadow:0 14px 38px #0003;color:#e8f1fa}
+h1,h2,h3{color:#f3f9ff;letter-spacing:-.35px}
+label{color:#dbe8f2}
+input,select,textarea{background:#091827;color:#f0f7fc;border:1px solid #35516a;border-radius:10px;min-height:44px}
+button,.btn{background:linear-gradient(120deg,#20d6c2,#82eadc);color:#06242a;border-radius:10px;min-height:44px;font-weight:800}
+button.secondary,.btn.secondary{background:#1a344b;color:#e2eff8;border:1px solid #36546a;box-shadow:none}
+.status{background:#173448;color:#e2f5fb;border:1px solid #31566c;border-radius:11px}
+.status.error{background:#44242c;color:#ffe1e3;border-color:#814550}
+.status.ok{background:#153a31;color:#d4f8e6;border-color:#2b7059}
+table{color:#e8f1fa}th{background:#1a344b;color:#d7eaf4}td,th{border-bottom:1px solid #29445b}
+footer{background:#050d17;color:#a8bdce}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #20d6c2;outline-offset:2px}
+@media(max-width:680px){main{padding:20px 12px 48px}.grid{grid-template-columns:minmax(0,1fr)}.card,.panel{padding:17px}nav{overflow-x:auto;flex-wrap:nowrap}nav a{white-space:nowrap}input,select,textarea{font-size:16px}}
+
+</style>
 </head>
 <body>
 <header><div><h1>Audenia Tracking · Administração</h1><p>Gestão de clientes, veículos, assinaturas e pagamentos</p></div><button id="logout" class="btn secondary hidden">Terminar sessão</button></header>

@@ -90,7 +90,26 @@ th{position:sticky;top:0;z-index:1}
 }
 
 </style>
-</head>
+<style id="audenia-tracking-dashboard-layout">
+:root{--at-stroke:#29465f;--at-cyan:#20d6c2}
+.at-dashboard{width:min(1600px,100%);margin:26px auto 48px;display:grid;grid-template-columns:220px minmax(0,1fr);gap:18px;align-items:start}.at-dashboard.hidden{display:none!important}
+.at-sidebar{position:sticky;top:88px;min-height:680px;padding:22px 15px;background:linear-gradient(180deg,#0d2034,#091827);border:1px solid var(--at-stroke);border-radius:18px;box-shadow:0 18px 45px #0003}
+.at-side-brand{font-weight:900;font-size:1rem;letter-spacing:1px;color:#fff;padding:4px 8px 25px}.at-side-brand span{color:var(--at-cyan)}
+.at-side-caption,.at-eyebrow{font-size:.67rem;font-weight:800;letter-spacing:1.5px;color:#82a5bf}.at-side-caption{padding:0 9px 12px}
+.at-side-link{display:flex;gap:12px;align-items:center;text-decoration:none;color:#c5d7e6;padding:13px 11px;margin:4px 0;border-radius:10px;font-size:.88rem}.at-side-link:hover,.at-side-link.active{background:#173c58;color:#5fe5d8}
+.at-sidebar-note{margin:38px 5px 0;padding:13px 10px;border-top:1px solid var(--at-stroke);color:#b8cbd9;font-size:.78rem;line-height:1.6}.at-live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#20d6a0;box-shadow:0 0 12px #20d6a0;margin-right:7px}
+.at-dashboard-main{min-width:0}.at-dashboard-top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin:0 0 16px;padding:19px 22px;background:linear-gradient(115deg,#102b46,#0c1d30);border:1px solid var(--at-stroke);border-radius:16px}
+.at-dashboard-top h2{margin:4px 0;color:#f4f9ff;font-size:1.45rem}.at-dashboard-top p{margin:0;color:#9db4c8;font-size:.85rem}.at-top-pill{white-space:nowrap;border:1px solid #285b65;background:#10333d;color:#b7f4e9;padding:8px 11px;border-radius:30px;font-size:.75rem}
+.at-dashboard-grid{display:grid;grid-template-columns:minmax(205px,.82fr) minmax(340px,1.8fr) minmax(205px,.82fr);gap:14px;align-items:start}
+.at-dashboard-grid .card{margin:0;background:linear-gradient(145deg,#132a40,#0d1d2e);border:1px solid var(--at-stroke);border-radius:15px;box-shadow:0 12px 30px #0002;color:#e7f1fa;padding:17px}.at-dashboard-grid h2,.at-dashboard-grid h3{color:#f0f7ff}.at-dashboard-grid .muted,.at-dashboard-grid small{color:#9bb1c4}
+.at-vehicle-column,.at-map-column,.at-insights-column{min-width:0;display:grid;gap:13px}.at-vehicle-column .table-wrap{border:1px solid var(--at-stroke)}.at-vehicle-column table{min-width:500px;font-size:.78rem}.at-vehicle-column th{background:#19354e;color:#d9eaf5}.at-vehicle-column td,.at-vehicle-column th{border-color:var(--at-stroke);padding:9px}
+.at-map-column #gpsMapSection{padding:14px}.at-map-column #gpsMap{height:clamp(340px,48vw,540px)!important;border-color:var(--at-stroke)!important}.at-map-column #gpsMapMessage{font-size:.8rem}.at-map-column #fleetSection form{grid-template-columns:repeat(2,minmax(0,1fr))}.at-map-column #fleetSection h2{font-size:1.1rem}
+.at-insight-card{padding:17px;background:linear-gradient(145deg,#142c43,#0d1d2e);border:1px solid var(--at-stroke);border-radius:15px;min-width:0}.at-insight-head{display:flex;justify-content:space-between;align-items:center;color:var(--at-cyan);font-size:1.15rem}.at-insight-head small{font-size:.62rem;letter-spacing:1px;color:#83a6bd}.at-insight-card h3{font-size:1rem;margin:14px 0 7px}.at-insight-card p{font-size:.79rem;line-height:1.55;color:#a9bfd0;margin:0}.at-insight-state{margin-top:14px;padding:9px 10px;border-radius:8px;background:#102f3b;color:#8de9dc;font-size:.7rem;border:1px solid #24505a}.at-help-card{background:linear-gradient(135deg,#123e62,#10243a)}.at-help-card h3{margin-top:0}
+.at-dashboard .status{background:#142e43;color:#d9eaf5;border-color:var(--at-stroke)}.at-dashboard .status.error{background:#3b2026;color:#ffd9d9}.at-dashboard .status.ok{background:#14372e;color:#c8f7df}
+@media(max-width:1180px){.at-dashboard-grid{grid-template-columns:minmax(190px,.75fr) minmax(0,1.7fr)}.at-insights-column{grid-column:1/-1;grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.at-dashboard{grid-template-columns:1fr;margin:16px auto 30px;gap:10px}.at-sidebar{position:static;min-height:0;padding:12px;border-radius:13px}.at-side-brand{padding:2px 6px 10px}.at-side-caption{display:none}.at-side-link{display:inline-flex;padding:9px 10px;margin:2px;font-size:.78rem}.at-sidebar-note{display:none}.at-dashboard-grid{grid-template-columns:1fr}.at-insights-column{grid-column:auto;grid-template-columns:1fr 1fr}.at-dashboard-top{padding:15px;align-items:flex-start}.at-top-pill{font-size:.65rem}.at-dashboard-top h2{font-size:1.2rem}.at-map-column #gpsMap{height:390px!important}.at-map-column #fleetSection form{grid-template-columns:1fr}}
+@media(max-width:430px){.at-insights-column{grid-template-columns:1fr}.at-top-pill{white-space:normal}}
+</style></head>
 <body>
 <header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
 <main>
@@ -315,6 +334,13 @@ th{position:sticky;top:0;z-index:1}
 <h3>Mensalidades por veículo</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>Plano</th><th>Valor mensal</th><th>Estado</th><th>Início</th><th>Vencimento</th></tr></thead><tbody id="subscriptionRows"></tbody></table></div><p id="emptySubscriptions" class="muted hidden">Ainda não existem mensalidades registadas.</p>
 <h3>Pagamentos submetidos</h3><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Valor</th><th>Meses</th><th>Método</th><th>Referência</th><th>Estado</th><th>Data</th><th>Acção</th></tr></thead><tbody id="paymentRows"></tbody></table></div><p id="emptyPayments" class="muted hidden">Ainda não existem pagamentos registados.</p>
 </section>
+<section id="fleetDashboard" class="at-dashboard hidden" aria-label="Painel de gestão da frota">
+<aside class="at-sidebar"><div class="at-side-brand">AUDENIA <span>TRACKING</span></div><div class="at-side-caption">GESTÃO DE FROTA</div>
+<a class="at-side-link active" href="#gpsMapSection">⌖ <span>Mapa em tempo real</span></a><a class="at-side-link" href="#vehiclesCard">▣ <span>Veículos</span></a><a class="at-side-link" href="#fleetSection">＋ <span>Registar veículo</span></a><a class="at-side-link" href="#profileCard">◉ <span>A minha conta</span></a>
+<div class="at-sidebar-note"><span class="at-live-dot"></span> Plataforma ligada<br><small>O sinal depende dos equipamentos e do servidor GPS.</small></div></aside>
+<div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow">CENTRO DE OPERAÇÕES</div><h2>Painel da frota</h2><p>Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
+<div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
+</div><div class="at-map-column"><section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
 <section class="card hidden" id="fleetSection"><h2 id="frota">Registar veículo</h2><form id="vehicleForm" class="grid">
 <div><label for="matricula">Matrícula</label><input id="matricula" required placeholder="Ex.: LD-00-00-AA"></div>
 <div><label for="modelo">Marca / modelo</label><input id="modelo" placeholder="Ex.: Toyota Hilux"></div>
@@ -323,9 +349,11 @@ th{position:sticky;top:0;z-index:1}
 <div><label for="telefone">Telefone</label><input id="telefone" type="tel" placeholder="+244..."></div>
 <div style="align-self:end"><button type="submit">Guardar veículo</button></div>
 </form></section>
-<section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
-<section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
-<section class="card"><h2>Sobre o rastreamento GPS</h2><p class="muted">Esta versão permite entrar com acesso fornecido pela Audenia e registar veículos na empresa associada. Para mostrar posições num mapa, percursos, alertas e relatórios em tempo real, será necessário ligar os equipamentos GPS compatíveis e receber os dados do servidor/protocolo do dispositivo.</p></section>
+</div>
+<aside class="at-insights-column"><section class="at-insight-card"><div class="at-insight-head"><span>⌁</span><small>PLANEAMENTO</small></div><h3>Rotas e percursos</h3><p>Os percursos serão apresentados quando houver posições GPS reais e histórico de deslocação.</p><div class="at-insight-state">A aguardar dados de percurso</div></section>
+<section class="at-insight-card"><div class="at-insight-head"><span>◉</span><small>ACTIVIDADE</small></div><h3>Estado dos veículos</h3><p>O estado de comunicação depende do último sinal recebido pelo servidor.</p><div class="at-insight-state">Sem indicadores fictícios</div></section>
+<section class="at-insight-card"><div class="at-insight-head"><span>⚙</span><small>ASSISTÊNCIA</small></div><h3>Manutenção GPS</h3><p>Os registos de avarias e reparações são geridos pela administração Audenia.</p><div class="at-insight-state">Gestão administrativa</div></section>
+<section class="at-insight-card at-help-card"><h3>Precisa de apoio?</h3><p>Contacte a equipa Audenia para assistência à sua frota e aos equipamentos GPS.</p></section></aside></div></div></section>
 </main>
 <footer>© 2026 Audenia Soluções Auto · Audenia Tracking</footer>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
@@ -344,6 +372,7 @@ function message(text,type='ok'){const el=$('message');el.textContent=text;el.cl
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();
+ hide('fleetDashboard',true);
  hide('authCard',!!session);hide('profileCard',!session);hide('gpsMapSection',true);hide('gpsMaintenanceSection',true);hide('fleetNav',true);
  hide('adminCard',true);hide('gpsAdminCard',true);hide('fleetSection',true);hide('vehiclesCard',true);hide('clientPaymentsSection',true);
  if(!session){currentCompanyId=null;return;}
@@ -356,7 +385,7 @@ async function refresh(){
  if(mErr){message('Não foi possível consultar a empresa: '+mErr.message,'error');return;}
  if(!members||!members.length){currentCompanyId=null;$('companyLabel').textContent=adminRow?'Administrador da plataforma Audenia.':'A sua conta ainda não foi associada a uma empresa. Contacte a Audenia.';return;}
  if(members.length>1){currentCompanyId=null;$('companyLabel').textContent='A sua conta está associada a mais de uma empresa. Por segurança, contacte a Audenia para seleccionar a empresa correcta.';message('Acesso suspenso nesta sessão: existe mais de uma empresa associada à conta.','error');return;}
- currentCompanyId=members[0].company_id;hide('fleetNav',false);
+ currentCompanyId=members[0].company_id;hide('fleetNav',false);hide('fleetDashboard',false);
  if(['owner','admin'].includes(members[0].role)){hide('clientPaymentsSection',false);await loadClientPayments();}
  const {data:co,error:cErr}=await supabase.from('companies').select('name').eq('id',currentCompanyId).maybeSingle();
  $('companyLabel').textContent='Empresa: '+(co?.name||'Empresa associada')+' · Perfil: '+members[0].role;

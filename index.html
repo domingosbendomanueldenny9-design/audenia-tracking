@@ -217,6 +217,45 @@ th{position:sticky;top:0;z-index:1}
 @media(max-width:420px){.at-vehicle-extra-grid{grid-template-columns:1fr}}
 </style>
 
+
+<style id="audenia-tracking-admin-visual">
+/* Refinamento visual das áreas administrativas — sem alterar dados ou permissões */
+#gpsAdminCard,#adminCard,#gpsMaintenanceSection,#clientManagementSection,#platformControlSection,#companyManagementSection,#billingSection,#clientPaymentsSection,#profileCard{
+  border:1px solid #29465f!important;border-radius:18px!important;
+  background:linear-gradient(145deg,#10243a,#0b1a2b)!important;
+  color:#eaf4fb!important;box-shadow:0 16px 38px #02091435!important;
+  padding:clamp(16px,2.5vw,25px)!important;margin:16px 0!important;
+}
+#gpsAdminCard h2,#adminCard h2,#gpsMaintenanceSection h2,#clientManagementSection h2,
+#platformControlSection h2,#companyManagementSection h2,#billingSection h2,#clientPaymentsSection h2,#profileCard h2,
+#gpsAdminCard h3,#gpsMaintenanceSection h3,#billingSection h3{color:#f2f8ff!important;letter-spacing:-.02em}
+#gpsAdminCard .muted,#gpsMaintenanceSection .muted,#clientManagementSection .muted,
+#platformControlSection .muted,#companyManagementSection .muted,#billingSection .muted,
+#clientPaymentsSection .muted,#profileCard .muted{color:#a9bfd0!important}
+#gpsAdminCard .card,#gpsMaintenanceSection .card,#clientManagementSection .card,
+#platformControlSection .card,#companyManagementSection .card,#billingSection .card,
+#clientPaymentsSection .card{background:#142b42!important;border:1px solid #29465f!important;border-radius:13px!important;color:#eaf4fb}
+#gpsAdminCard .table-wrap,#gpsMaintenanceSection .table-wrap,#clientManagementSection .table-wrap,
+#platformControlSection .table-wrap,#companyManagementSection .table-wrap,#billingSection .table-wrap,
+#clientPaymentsSection .table-wrap{border:1px solid #29465f!important;border-radius:12px;overflow:auto}
+#gpsAdminCard th,#gpsMaintenanceSection th,#clientManagementSection th,#platformControlSection th,
+#companyManagementSection th,#billingSection th,#clientPaymentsSection th{background:#193650!important;color:#e5f3fb!important}
+#gpsAdminCard td,#gpsMaintenanceSection td,#clientManagementSection td,#platformControlSection td,
+#companyManagementSection td,#billingSection td,#clientPaymentsSection td{border-color:#29465f!important;color:#dceaf4}
+#gpsAdminCard input,#gpsAdminCard select,#gpsAdminCard textarea,#gpsMaintenanceSection input,
+#gpsMaintenanceSection select,#gpsMaintenanceSection textarea,#billingSection input,#billingSection select,
+#billingSection textarea{background:#f8fbff;color:#102536;border:1px solid #b9ccd9;border-radius:10px;min-height:44px}
+#gpsAdminCard button,#gpsMaintenanceSection button,#clientManagementSection button,
+#platformControlSection button,#companyManagementSection button,#billingSection button,
+#clientPaymentsSection button,#profileCard button{border-radius:10px;min-height:42px;font-weight:800}
+@media(max-width:600px){
+ #gpsAdminCard,#adminCard,#gpsMaintenanceSection,#clientManagementSection,#platformControlSection,
+ #companyManagementSection,#billingSection,#clientPaymentsSection,#profileCard{margin:12px 0!important;padding:15px!important}
+ #gpsAdminCard .actions,#gpsMaintenanceSection .actions,#billingSection .actions{align-items:stretch;gap:8px}
+ #gpsAdminCard .actions button,#gpsMaintenanceSection .actions button,#billingSection .actions button{width:100%}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

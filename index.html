@@ -180,6 +180,12 @@ th{position:sticky;top:0;z-index:1}
 .at-vehicle-detail strong{color:#dceaf4;text-align:right;font-variant-numeric:tabular-nums}
 </style>
 
+<style id="audenia-tracking-map-focus">
+.at-locate-vehicle{width:100%;margin-top:11px;background:#153b50!important;border:1px solid #287b85!important;color:#a9fff0!important;box-shadow:none!important}
+.at-locate-vehicle:disabled{opacity:.55}
+.at-vehicle-card:focus-within{border-color:#20d6c2;box-shadow:0 0 0 2px #20d6c222}
+</style>
+
 </head>
 <body>
 <header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
@@ -446,6 +452,7 @@ let cachedPlans=[];
 let cachedVehicles=[];
 let gpsMap=null;
 let gpsMarkers=null;
+let gpsMarkersByVehicle=new Map();
 let latestMovingCount=0;
 const $=id=>document.getElementById(id);
 function message(text,type='ok'){const el=$('message');el.textContent=text;el.className='status '+type;}
@@ -619,7 +626,7 @@ async function loadGpsMap(){
  box.textContent='A consultar as últimas posições recebidas...';box.className='status';
  if(!window.L){box.textContent='Não foi possível carregar a biblioteca do mapa. Verifique a ligação à Internet.';box.className='status error';return;}
  if(!gpsMap){gpsMap=L.map('gpsMap').setView([-8.8383,13.2344],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(gpsMap);gpsMarkers=L.layerGroup().addTo(gpsMap);}
- gpsMap.invalidateSize();gpsMarkers.clearLayers();
+ gpsMap.invalidateSize();gpsMarkers.clearLayers();gpsMarkersByVehicle.clear();
  const {data:positions,error}=await supabase.from('gps_positions').select('vehicle_id,latitude,longitude,speed_kmh,recorded_at,device_imei').eq('company_id',currentCompanyId).order('recorded_at',{ascending:false}).limit(500);
  if(error){box.textContent='Não foi possível consultar posições GPS: '+error.message;box.className='status error';return;}
  const latest=new Map();
@@ -631,9 +638,15 @@ async function loadGpsMap(){
  if(vError){box.textContent='As posições foram encontradas, mas não foi possível carregar os dados dos veículos: '+vError.message;box.className='status error';return;}
  const names=new Map((vehicles||[]).map(v=>[v.id,[v.matricula,v.modelo].filter(Boolean).join(' · ')||'Veículo']));
  const bounds=[];
- latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const speed=Math.max(0,Number(p.speed_kmh)||0);const moving=speed>3;const title=names.get(id)||'Veículo';const safeTitle=title.replace(/[&<>"']/g,'');const marker=L.marker([lat,lng],{icon:L.divIcon({className:'at-gps-marker-wrap',html:'<span class="at-gps-marker '+(moving?'is-moving':'is-stopped')+'" aria-label="'+(moving?'Em movimento':'Parado')+'"></span>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]})}).addTo(gpsMarkers);const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+safeTitle+'</strong><br><span class="at-popup-state">'+(moving?'Em movimento':'Parado')+'</span><br>Velocidade: '+speed+' km/h<br>Última posição: '+when);bounds.push([lat,lng]);});
+ latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const speed=Math.max(0,Number(p.speed_kmh)||0);const moving=speed>3;const title=names.get(id)||'Veículo';const safeTitle=title.replace(/[&<>"']/g,'');const marker=L.marker([lat,lng],{icon:L.divIcon({className:'at-gps-marker-wrap',html:'<span class="at-gps-marker '+(moving?'is-moving':'is-stopped')+'" aria-label="'+(moving?'Em movimento':'Parado')+'"></span>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]})}).addTo(gpsMarkers);const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+safeTitle+'</strong><br><span class="at-popup-state">'+(moving?'Em movimento':'Parado')+'</span><br>Velocidade: '+speed+' km/h<br>Última posição: '+when);gpsMarkersByVehicle.set(id,marker);bounds.push([lat,lng]);});
  if(bounds.length){gpsMap.fitBounds(bounds,{padding:[30,30],maxZoom:15});}
  box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';updateFleetDashboardMetrics();
+}
+function focusVehicleOnMap(vehicleId){
+ const marker=gpsMarkersByVehicle.get(vehicleId);
+ if(!gpsMap||!marker){const box=$('gpsMapMessage');box.textContent='Ainda não existe uma posição GPS real para este veículo. Quando o equipamento enviar uma posição, poderá localizá-lo aqui.';box.className='status';$('gpsMapSection').scrollIntoView({behavior:'smooth',block:'start'});return;}
+ $('gpsMapSection').scrollIntoView({behavior:'smooth',block:'start'});
+ gpsMap.setView(marker.getLatLng(),Math.max(gpsMap.getZoom(),15),{animate:true});marker.openPopup();
 }
 $('refreshGpsMap').addEventListener('click',loadGpsMap);
 $('refreshVehicles').addEventListener('click',loadVehicles);
@@ -679,7 +692,9 @@ async function loadVehicles(){
   if(device?.last_seen_at&&!Number.isNaN(new Date(device.last_seen_at).getTime())){
    stamp.textContent=new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).format(new Date(device.last_seen_at));
   }else stamp.textContent=device?'À espera do primeiro sinal':'GPS não configurado';
-  detail.append(last,stamp);card.append(head,model,detail);cards.appendChild(card);
+  detail.append(last,stamp);
+  const locate=document.createElement('button');locate.type='button';locate.className='secondary at-locate-vehicle';locate.textContent='Ver no mapa';locate.addEventListener('click',()=>focusVehicleOnMap(v.id));
+  card.append(head,model,detail,locate);cards.appendChild(card);
   const tr=document.createElement('tr');
   [v.matricula,v.modelo,v.imei,status,v.Proprietária,v.Telefone].forEach(val=>{const td=document.createElement('td');td.textContent=val||'—';tr.appendChild(td);});
   const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);

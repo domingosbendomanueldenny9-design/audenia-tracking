@@ -875,6 +875,90 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+<style id="audenia-tracking-admin-data-clarity-2026">
+/* Legibilidade das áreas de relatórios, mensalidades e controlo */
+#gpsMaintenanceSection,#billingSection,#clientPaymentsSection,#platformControlSection{
+ color:#eaf4fb;line-height:1.55;
+}
+#gpsMaintenanceSection h2,#billingSection h2,#clientPaymentsSection h2,#platformControlSection h2{
+ color:#f5faff;font-size:clamp(1.18rem,2vw,1.5rem);line-height:1.3;
+}
+#gpsMaintenanceSection h3,#billingSection h3,#clientPaymentsSection h3,#platformControlSection h3{
+ color:#eaf6ff;font-size:1.05rem;line-height:1.4;margin:22px 0 10px;
+}
+#gpsMaintenanceSection .muted,#billingSection .muted,#clientPaymentsSection .muted,#platformControlSection .muted{
+ color:#bed0df!important;font-size:.9rem;line-height:1.65;
+}
+#gpsMaintenanceSection .card,#billingSection .card,#clientPaymentsSection .card,#platformControlSection .card{
+ background:linear-gradient(145deg,#142d44,#102238)!important;
+ border:1px solid #35536b!important;border-radius:13px;
+ padding:15px;min-width:0;
+}
+#gpsMaintenanceSection .card strong,#billingSection .card strong,#platformControlSection .card strong{
+ color:#dcecf7;font-size:.9rem;line-height:1.5;
+}
+#gpsMaintenanceSection .card h2,#billingSection .card h2,#platformControlSection .card h2{
+ color:#63e4d3;font-size:1.5rem;font-variant-numeric:tabular-nums;
+}
+#gpsMaintenanceSection .table-wrap,#billingSection .table-wrap,#clientPaymentsSection .table-wrap,#platformControlSection .table-wrap{
+ width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain;
+ -webkit-overflow-scrolling:touch;border:1px solid #35536b;border-radius:10px;
+}
+#gpsMaintenanceSection table,#billingSection table,#clientPaymentsSection table,#platformControlSection table{
+ width:100%;min-width:680px;border-collapse:collapse;
+}
+#gpsMaintenanceSection th,#billingSection th,#clientPaymentsSection th,#platformControlSection th{
+ position:sticky;top:0;background:#1b3b55;color:#f1f8ff;
+ font-size:.8rem;line-height:1.4;white-space:nowrap;
+}
+#gpsMaintenanceSection td,#billingSection td,#clientPaymentsSection td,#platformControlSection td{
+ color:#e0ebf4;font-size:.84rem;line-height:1.5;vertical-align:middle;
+ border-color:#35536b;padding:11px 12px;overflow-wrap:anywhere;
+}
+#gpsMaintenanceSection tr:nth-child(even),#billingSection tr:nth-child(even),
+#clientPaymentsSection tr:nth-child(even),#platformControlSection tr:nth-child(even){
+ background:#ffffff08;
+}
+#gpsMaintenanceSection input,#gpsMaintenanceSection select,#billingSection input,#billingSection select,#billingSection textarea,
+#clientPaymentsSection input,#clientPaymentsSection select,#clientPaymentsSection textarea,
+#platformControlSection input,#platformControlSection select{
+ min-height:44px;font-size:16px;
+}
+#gpsMaintenanceSection button,#billingSection button,#clientPaymentsSection button,#platformControlSection button{
+ min-height:42px;font-size:.88rem;
+}
+#platformNotificationsPanel #platformNotificationsMessage,
+#platformNotificationsPanel #platformNotificationCount{
+ color:#e5f4ff;font-size:.85rem;line-height:1.55;
+}
+#platformNotificationsPanel #platformNotificationsList{display:grid;gap:9px;margin-top:12px}
+@media(max-width:760px){
+ #gpsMaintenanceSection,#billingSection,#clientPaymentsSection,#platformControlSection{
+  padding:14px!important;border-radius:14px!important;
+ }
+ #gpsMaintenanceSection .grid,#billingSection .grid,#platformControlSection .grid{
+  grid-template-columns:minmax(0,1fr)!important;gap:11px;
+ }
+ #gpsMaintenanceSection .actions,#billingSection .actions,#clientPaymentsSection .actions,#platformControlSection .actions{
+  align-items:stretch;gap:8px;
+ }
+ #gpsMaintenanceSection .actions button,#billingSection .actions button,#clientPaymentsSection .actions button,#platformControlSection .actions button{
+  width:100%;margin-top:4px;
+ }
+ #gpsMaintenanceSection .card,#billingSection .card,#platformControlSection .card{padding:13px}
+ #gpsMaintenanceSection td,#billingSection td,#clientPaymentsSection td,#platformControlSection td{
+  padding:10px;font-size:.82rem;
+ }
+}
+@media(max-width:390px){
+ #gpsMaintenanceSection h2,#billingSection h2,#clientPaymentsSection h2,#platformControlSection h2{font-size:1.12rem}
+ #gpsMaintenanceSection .card h2,#billingSection .card h2,#platformControlSection .card h2{font-size:1.35rem}
+}
+@media(prefers-reduced-motion:reduce){
+ #gpsMaintenanceSection *,#billingSection *,#clientPaymentsSection *,#platformControlSection *{scroll-behavior:auto!important}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

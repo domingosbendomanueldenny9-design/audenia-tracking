@@ -959,6 +959,55 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+
+<style id="audenia-tracking-gps-inventory-polish-2026">
+/* Inventário, estados e relatórios GPS — acabamento visual sem alterar dados ou operações */
+#gpsAdminCard>h2:not(:first-child),#gpsMaintenanceSection>h2{margin:25px 0 8px;padding-bottom:11px;border-bottom:1px solid #2b526b;font-size:clamp(1.12rem,2vw,1.42rem)}
+#gpsAdminCard>p,#gpsMaintenanceSection>p{line-height:1.65;max-width:900px}
+#gpsAdminForm,#gpsMaintenanceCreateForm,#maintenanceInterventionForm,#maintenanceUpdateForm{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;
+ padding:16px;background:#0b1b2b;border:1px solid #29465f;border-radius:15px
+}
+#gpsAdminForm>div,#gpsMaintenanceSection form>div{min-width:0}
+#gpsAdminForm label,#gpsMaintenanceSection label{display:block;margin:0 0 7px;color:#d8e9f4;font-weight:750;font-size:.84rem}
+#gpsAdminForm input,#gpsAdminForm select,#gpsMaintenanceSection input,#gpsMaintenanceSection select,#gpsMaintenanceSection textarea,#gpsDeviceStatusPanel select,#gpsDeviceStatusPanel textarea{
+ width:100%;max-width:100%;box-sizing:border-box;background:#f7fbff!important;color:#102536!important;border:1px solid #a9c2d2!important;border-radius:10px!important;min-height:45px;padding:10px 12px;font:inherit
+}
+#gpsAdminForm button,#gpsMaintenanceSection form button{width:100%;min-height:46px;background:linear-gradient(110deg,#087f91,#16b9b0);color:#fff;border:0;border-radius:11px;font-weight:850;box-shadow:0 7px 18px #06111f55}
+#gpsInventoryCount,#gpsHistoryCount{display:inline-flex;align-items:center;min-height:34px;padding:5px 11px;border:1px solid #31566d;border-radius:999px;background:#102d42;color:#bfe9ee!important;font-weight:750}
+#gpsInventoryRows tr,#gpsHistoryRows tr,#maintenanceReportRows tr{transition:background .18s ease}
+#gpsInventoryRows tr:hover,#gpsHistoryRows tr:hover,#maintenanceReportRows tr:hover{background:#17364d}
+#gpsInventoryRows td,#gpsHistoryRows td,#maintenanceReportRows td{vertical-align:middle;padding:12px 10px;line-height:1.45;overflow-wrap:anywhere}
+#gpsAdminCard .table-wrap,#gpsMaintenanceSection .table-wrap{margin-top:12px;max-height:560px;overflow:auto;overscroll-behavior-x:contain}
+#gpsAdminCard table,#gpsMaintenanceSection table{min-width:760px;border-collapse:separate;border-spacing:0}
+#gpsAdminCard th,#gpsMaintenanceSection th{position:sticky;top:0;z-index:1;padding:12px 10px;white-space:nowrap;font-size:.76rem;text-transform:uppercase;letter-spacing:.045em}
+#gpsDeviceStatusPanel{margin-top:18px;padding:18px!important;border:1px solid #2c8490!important;background:linear-gradient(145deg,#15364a,#10283c)!important}
+#gpsDeviceStatusPanel h3{margin-top:0}
+#gpsDeviceStatusPanel .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+#gpsDeviceStatusPanel .actions button{flex:1 1 150px}
+#gpsFleetReportMetrics{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#gpsFleetReportMetrics>.card,#gpsMaintenanceSection>.grid>.card{min-width:0;padding:16px!important;border:1px solid #31536a!important;background:linear-gradient(145deg,#17364e,#10283d)!important}
+#gpsFleetReportMetrics strong,#gpsMaintenanceSection .card strong{display:block;color:#b9d1df;font-size:.78rem;line-height:1.45}
+#gpsFleetReportMetrics h2,#gpsMaintenanceSection .card h2{margin:8px 0 0;color:#f1fbff;font-size:clamp(1.35rem,3vw,1.9rem);overflow-wrap:anywhere}
+#gpsMaintenanceSection h3{margin:22px 0 10px;color:#bce9e8;font-size:1rem}
+#gpsMaintenanceSection .divider,#gpsAdminCard .divider{margin:22px 0;border-color:#29465f}
+#gpsMaintenanceSection .actions{gap:9px;flex-wrap:wrap}
+#gpsMaintenanceSection button,#gpsAdminCard button{cursor:pointer}
+@media(max-width:760px){
+ #gpsAdminForm,#gpsMaintenanceCreateForm,#maintenanceInterventionForm,#maintenanceUpdateForm{grid-template-columns:1fr;padding:13px}
+ #gpsFleetReportMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gpsAdminCard .actions,#gpsMaintenanceSection .actions{align-items:stretch}
+ #gpsAdminCard .actions button,#gpsMaintenanceSection .actions button{flex:1 1 100%}
+ #gpsAdminCard .table-wrap,#gpsMaintenanceSection .table-wrap{max-height:460px}
+}
+@media(max-width:390px){
+ #gpsFleetReportMetrics{grid-template-columns:1fr}
+ #gpsAdminCard,#gpsMaintenanceSection{padding:13px!important}
+ #gpsFleetReportMetrics>.card{padding:13px!important}
+}
+@media(prefers-reduced-motion:reduce){#gpsInventoryRows tr,#gpsHistoryRows tr,#maintenanceReportRows tr{transition:none}}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

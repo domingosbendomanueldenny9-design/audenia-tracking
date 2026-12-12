@@ -225,7 +225,7 @@ async function loadTrackingAudit(){
  el('trackingAuditRows').innerHTML=trackingAuditRows.length?trackingAuditRows.map(x=>{
   const d=x.new_data||x.old_data||{},details=[d.descricao,d.valor_kz!=null?trackingMoney(d.valor_kz):null,d.data_despesa].filter(Boolean).join(' · ');
   const op=({INSERT:'Criação',UPDATE:'Alteração',DELETE:'Eliminação'}[x.action]||x.action);
-  return '<tr><td>'+fmtDate(x.happened_at)+'</td><td>'+safeExpense(op)+'</td><td>'+safeExpense(d.descricao||('Despesa '+String(x.expense_id||'').slice(0,8)))+'</td><td>'+safeExpense(x.actor_id||'—')+'</td><td>'+safeExpense(details||'Sem detalhe adicional')+'</td></tr>';
+  return '<tr><td>'+new Date(x.happened_at).toLocaleString('pt-AO')+'</td><td>'+safeExpense(op)+'</td><td>'+safeExpense(d.descricao||('Despesa '+String(x.expense_id||'').slice(0,8)))+'</td><td>'+safeExpense(x.actor_id||'—')+'</td><td>'+safeExpense(details||'Sem detalhe adicional')+'</td></tr>';
  }).join(''):'<tr><td colspan="5">Ainda não existem actividades registadas.</td></tr>';
 }
 el('trackingAuditRefresh').addEventListener('click',loadTrackingAudit);

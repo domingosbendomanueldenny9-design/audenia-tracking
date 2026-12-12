@@ -379,6 +379,7 @@ th{position:sticky;top:0;z-index:1}
 <div class="at-metric"><span>Veículos</span><strong id="atMetricVehicles">—</strong></div>
 <div class="at-metric"><span>Posições no mapa</span><strong id="atMetricPositions">—</strong></div>
 <div class="at-metric"><span>Com sinal recente</span><strong id="atMetricOnline">—</strong></div>
+<div class="at-metric"><span>Em movimento</span><strong id="atMetricMoving">—</strong></div>
 </div><p class="at-metric-foot" id="atMetricUpdated">Aguardando consulta dos dados.</p>
 </section><section class="at-insight-card at-status-chart"><div class="at-insight-head"><span>▥</span><small>DESEMPENHO DA FROTA</small></div><h3>Estado de comunicação</h3><div id="atFleetStatusChart"><p class="at-chart-empty">A aguardar dados dos veículos.</p></div><p class="at-chart-foot">Distribuição calculada a partir do estado GPS de cada veículo registado.</p></section><section class="at-insight-card"><div class="at-insight-head"><span>⌁</span><small>PLANEAMENTO</small></div><h3>Rotas e percursos</h3><p>Os percursos serão apresentados quando houver posições GPS reais e histórico de deslocação.</p><div class="at-insight-state">A aguardar dados de percurso</div></section>
 <section class="at-insight-card"><div class="at-insight-head"><span>◉</span><small>ACTIVIDADE</small></div><h3>Estado dos veículos</h3><p>O estado de comunicação depende do último sinal recebido pelo servidor.</p><div class="at-insight-state">Sem indicadores fictícios</div></section>
@@ -397,6 +398,7 @@ let cachedPlans=[];
 let cachedVehicles=[];
 let gpsMap=null;
 let gpsMarkers=null;
+let latestMovingCount=0;
 const $=id=>document.getElementById(id);
 function message(text,type='ok'){const el=$('message');el.textContent=text;el.className='status '+type;}
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
@@ -411,6 +413,7 @@ function updateFleetDashboardMetrics(){
  $('atMetricVehicles').textContent=String(count);
  $('atMetricPositions').textContent=String(positions);
  $('atMetricOnline').textContent=String(online);
+ $('atMetricMoving').textContent=String(latestMovingCount);
  $('atMetricUpdated').textContent='Actualizado às '+new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',hour:'2-digit',minute:'2-digit'}).format(new Date())+' · dados consultados no sistema';
  const chart=$('atFleetStatusChart');
  if(chart){
@@ -573,7 +576,8 @@ async function loadGpsMap(){
  if(error){box.textContent='Não foi possível consultar posições GPS: '+error.message;box.className='status error';return;}
  const latest=new Map();
  (positions||[]).forEach(p=>{if(!latest.has(p.vehicle_id))latest.set(p.vehicle_id,p);});
- if(!latest.size){box.textContent='Ainda não foram recebidas posições GPS para esta empresa. O mapa está preparado, mas só mostrará veículos depois de o servidor GPS receber dados reais.';box.className='status';updateFleetDashboardMetrics();return;}
+ if(!latest.size){latestMovingCount=0;box.textContent='Ainda não foram recebidas posições GPS para esta empresa. O mapa está preparado, mas só mostrará veículos depois de o servidor GPS receber dados reais.';box.className='status';updateFleetDashboardMetrics();return;}
+ latestMovingCount=[...latest.values()].filter(p=>Number(p.speed_kmh)>3).length;
  const ids=[...latest.keys()];
  const {data:vehicles,error:vError}=await supabase.from('Veículos').select('id,matricula,modelo').in('id',ids);
  if(vError){box.textContent='As posições foram encontradas, mas não foi possível carregar os dados dos veículos: '+vError.message;box.className='status error';return;}

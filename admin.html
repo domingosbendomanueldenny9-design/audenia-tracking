@@ -180,7 +180,7 @@ const trackingMoney=n=>Number(n||0).toLocaleString('pt-AO',{maximumFractionDigit
 function selectedTrackingMonth(){return el('trackExpenseMonth').value||new Date().toISOString().slice(0,7)}
 function renderTrackingExpenses(){
  const month=selectedTrackingMonth(),items=trackingExpenseRows.filter(x=>String(x.data_despesa).slice(0,7)===month);
- const revenue=trackingPaymentRows.filter(x=>x.status==='confirmed'&&String(x.submitted_at||'').slice(0,7)===month).reduce((s,x)=>s+Number(x.amount_kz||0),0);
+ const revenue=trackingPaymentRows.filter(x=>x.status==='confirmed'&&String(x.reviewed_at||x.submitted_at||'').slice(0,7)===month).reduce((s,x)=>s+Number(x.amount_kz||0),0);
  const expenses=items.reduce((s,x)=>s+Number(x.valor_kz||0),0);
  el('trackExpenseRevenue').textContent=trackingMoney(revenue);el('trackExpenseTotal').textContent=trackingMoney(expenses);el('trackExpenseProfit').textContent=trackingMoney(revenue-expenses);
  el('trackExpenseRows').innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.data_despesa+'T00:00:00').toLocaleDateString('pt-AO')+'</td><td>'+safeExpense(x.descricao)+'</td><td>'+safeExpense(x.categoria)+'</td><td>'+trackingMoney(x.valor_kz)+'</td></tr>').join(''):'<tr><td colspan="4">Não existem despesas neste mês.</td></tr>';

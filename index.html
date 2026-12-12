@@ -17,6 +17,44 @@ button.secondary{background:#e7eff2;color:#17394a}button.danger{background:#fee8
 .hidden{display:none!important}.table-wrap{overflow:auto}table{border-collapse:collapse;width:100%;min-width:620px}th,td{text-align:left;padding:11px;border-bottom:1px solid var(--line)}th{background:#f1f6f8}
 small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8d3;padding:22px}
 @media(max-width:600px){.hero{padding:25px}main{padding:20px 12px 40px}header{padding:15px}}
+
+/* AUDENIA TRACKING — renovação visual (frontend apenas) */
+:root{--navy:#07111f;--teal:#20d6c2;--ink:#e8f1fa;--muted:#9aafc2;--line:#26384b}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:#0b1523;color:var(--ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+header{position:sticky;top:0;z-index:50;background:rgba(5,14,25,.94);border-bottom:1px solid #1b3042;backdrop-filter:blur(16px);padding:15px 5%;box-shadow:0 10px 30px #0003}
+.brand{font-size:1.12rem;letter-spacing:1.5px;color:#f4fbff}
+.brand span{color:var(--teal)}
+nav{gap:10px}
+nav a{font-size:.9rem;color:#c6d7e6;padding:9px 12px;border-radius:9px;transition:.2s}
+nav a:hover{background:#14283a;color:var(--teal)}
+main{max-width:1240px;padding:34px 20px 70px}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 0%,#135c69 0,transparent 42%),linear-gradient(135deg,#101f32,#07111f 72%);border:1px solid #244357;border-radius:26px;padding:clamp(28px,5vw,62px);box-shadow:0 25px 70px #0005}
+.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #20d6c222;border-radius:50%;right:-120px;bottom:-190px;box-shadow:0 0 0 35px #20d6c20a,0 0 0 75px #20d6c208;pointer-events:none}
+.hero h1{max-width:800px;font-size:clamp(2.1rem,5.5vw,4.1rem);letter-spacing:-1.8px;line-height:1.04;color:#f5fbff}
+.hero p{color:#c1d3e2;font-size:1.06rem;max-width:720px}
+.hero .actions{position:relative;z-index:1}
+.card{background:linear-gradient(145deg,#132337,#0f1c2c);border:1px solid #263b50;border-radius:18px;padding:24px;box-shadow:0 14px 34px #0002;color:#e8f1fa}
+.card .card{background:#0c1928;border-color:#26394b;box-shadow:none}
+h2,h3{color:#f0f7fc;letter-spacing:-.35px}
+.muted,small{color:#9aafc2}
+label{color:#dbe8f2;font-size:.88rem}
+input,select,textarea{background:#0a1725;color:#edf7ff;border:1px solid #31485c;border-radius:10px;padding:13px}
+input:focus,select:focus,textarea:focus{outline:2px solid #20d6c277;border-color:#20d6c2}
+button,.btn{background:linear-gradient(120deg,#20d6c2,#7be7d8);color:#05232a;border-radius:10px;padding:12px 18px;box-shadow:0 8px 22px #20d6c222;transition:transform .18s,filter .18s}
+button:hover,.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+button.secondary,.btn.secondary{background:#1a3043;color:#d9e8f3;border:1px solid #36546a;box-shadow:none}
+button.danger{background:#542b31;color:#ffd9d9}
+.status{background:#152c3b;border:1px solid #285264;color:#dceef5;border-radius:11px}
+.status.error{background:#3b2026;color:#ffd9d9;border-color:#75414a}
+.status.ok{background:#14372e;color:#c8f7df;border-color:#286b55}
+table{color:#e4eef6}
+th{background:#172b3d;color:#cce2ed}
+td,th{border-bottom:1px solid #293d50}
+footer{background:#050d17;color:#93a9ba;border-top:1px solid #203447}
+.divider{border-color:#263b50}
+@media(max-width:600px){header{padding:12px 4%}nav{gap:4px}nav a{padding:7px 8px;font-size:.82rem}.hero{border-radius:19px}main{padding:22px 12px 48px}.card{padding:18px}}
+
 </style>
 </head>
 <body>

@@ -188,6 +188,13 @@ th{position:sticky;top:0;z-index:1}
 .at-vehicle-card.is-selected .at-vehicle-model{color:#d8f5f2}
 .at-vehicle-card.is-selected .at-vehicle-detail{border-color:#287b85}
 .at-vehicle-card.is-selected .at-locate-vehicle{background:#19c6bd!important;color:#06212b!important;border-color:#19c6bd!important}
+.at-vehicle-extra{margin-top:12px;border-top:1px solid #29445b;padding-top:10px;color:#dceaf4;font-size:.8rem}
+.at-vehicle-extra summary{cursor:pointer;font-weight:800;color:#a9fff0;outline-offset:4px}
+.at-vehicle-extra-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.at-vehicle-extra-item{min-width:0;background:#0b2030;border:1px solid #29445b;border-radius:9px;padding:9px}
+.at-vehicle-extra-item span{display:block;color:#8faabe;font-size:.68rem;margin-bottom:3px}
+.at-vehicle-extra-item strong{display:block;color:#e5f3f8;overflow-wrap:anywhere;font-size:.78rem}
+@media(max-width:420px){.at-vehicle-extra-grid{grid-template-columns:1fr}}
 </style>
 
 </head>
@@ -702,7 +709,19 @@ async function loadVehicles(){
   }else stamp.textContent=device?'À espera do primeiro sinal':'GPS não configurado';
   detail.append(last,stamp);
   const locate=document.createElement('button');locate.type='button';locate.className='secondary at-locate-vehicle';locate.textContent='Ver no mapa';locate.addEventListener('click',()=>focusVehicleOnMap(v.id));
-  card.append(head,model,detail,locate);cards.appendChild(card);
+  const extra=document.createElement('details');extra.className='at-vehicle-extra';
+  const summary=document.createElement('summary');summary.textContent='Ver detalhes do veículo';
+  const extraGrid=document.createElement('div');extraGrid.className='at-vehicle-extra-grid';
+  const addExtra=(label,value)=>{const item=document.createElement('div');item.className='at-vehicle-extra-item';const caption=document.createElement('span');caption.textContent=label;const valueNode=document.createElement('strong');valueNode.textContent=value||'—';item.append(caption,valueNode);extraGrid.appendChild(item);};
+  const imeiText=v.imei?('••••••••'+String(v.imei).slice(-4)):'Não indicado';
+  addExtra('Matrícula',v.matricula||'Não indicada');
+  addExtra('Modelo',v.modelo||'Não indicado');
+  addExtra('IMEI (protegido)',imeiText);
+  addExtra('Estado GPS',status);
+  addExtra('Posição no mapa',gpsMarkersByVehicle.has(v.id)?'Posição recebida':'Sem posição disponível');
+  addExtra('Última comunicação',stamp.textContent);
+  extra.append(summary,extraGrid);
+  card.append(head,model,detail,extra,locate);cards.appendChild(card);
   const tr=document.createElement('tr');
   [v.matricula,v.modelo,v.imei,status,v.Proprietária,v.Telefone].forEach(val=>{const td=document.createElement('td');td.textContent=val||'—';tr.appendChild(td);});
   const td=document.createElement('td');const btn=document.createElement('button');btn.textContent='Eliminar';btn.className='danger';btn.type='button';btn.addEventListener('click',()=>deleteVehicle(v.id));td.appendChild(btn);tr.appendChild(td);body.appendChild(tr);

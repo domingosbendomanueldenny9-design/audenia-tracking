@@ -586,6 +586,61 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+
+<style id="audenia-tracking-marker-popup-polish">
+/* Marcadores GPS: melhor leitura, sem alterar coordenadas ou estados */
+#gpsMap .at-gps-marker-wrap{display:grid!important;place-items:center!important}
+#gpsMap .at-gps-marker{
+ width:19px!important;height:19px!important;border:3px solid #fff!important;
+ box-shadow:0 2px 7px #06182799,0 0 0 2px #09223855!important;
+ transition:transform .16s ease,box-shadow .16s ease;
+}
+#gpsMap .at-gps-marker.is-moving{
+ background:#12cfc0!important;
+ outline:5px solid #12cfc044!important;
+ box-shadow:0 0 0 2px #fff,0 0 15px #12cfc0aa!important;
+}
+#gpsMap .at-gps-marker.is-stopped{
+ background:#f4ad42!important;
+ outline:5px solid #f4ad4244!important;
+}
+#gpsMap .leaflet-marker-icon:hover .at-gps-marker{transform:scale(1.18)}
+#gpsMap .leaflet-marker-icon:focus-visible{outline:3px solid #0b9f9b;outline-offset:3px}
+#gpsMap .leaflet-popup-content-wrapper{
+ padding:0!important;
+ border:1px solid #c8dce5!important;
+ border-radius:14px!important;
+ background:#f8fcfd!important;
+ box-shadow:0 14px 32px #071a2b44!important;
+}
+#gpsMap .leaflet-popup-content{margin:0!important;min-width:205px;max-width:260px}
+#gpsMap .leaflet-popup-tip{background:#f8fcfd!important}
+#gpsMap .at-gps-popup{padding:14px 15px;color:#17344a}
+#gpsMap .at-gps-popup-kicker{font-size:9px;font-weight:900;letter-spacing:1.35px;color:#168b91;margin-bottom:5px}
+#gpsMap .at-gps-popup-title{display:block;color:#102d45;font-size:15px;line-height:1.35;overflow-wrap:anywhere}
+#gpsMap .at-gps-popup-state{
+ display:inline-flex;align-items:center;gap:7px;margin-top:10px;
+ padding:5px 9px;border-radius:20px;font-size:11px;font-weight:850;
+}
+#gpsMap .at-gps-popup-state span{width:7px;height:7px;border-radius:50%;background:currentColor}
+#gpsMap .at-gps-popup-state.moving{color:#087d76;background:#d9f7f1}
+#gpsMap .at-gps-popup-state.stopped{color:#94600c;background:#fff0d5}
+#gpsMap .at-gps-popup-speed{
+ display:flex;justify-content:space-between;align-items:center;gap:12px;
+ margin-top:12px;padding-top:10px;border-top:1px solid #dce8ed;
+ font-size:11px;color:#587184;
+}
+#gpsMap .at-gps-popup-speed strong{font-size:14px;color:#123c56;white-space:nowrap}
+#gpsMap .at-gps-popup-time{margin-top:7px;color:#6c8291;font-size:10px;line-height:1.45}
+@media(max-width:600px){
+ #gpsMap .at-gps-marker{width:18px!important;height:18px!important}
+ #gpsMap .leaflet-popup-content{min-width:190px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gpsMap .at-gps-marker{transition:none}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
@@ -1077,7 +1132,7 @@ async function loadGpsMap(){
  if(vError){box.textContent='As posições foram encontradas, mas não foi possível carregar os dados dos veículos: '+vError.message;box.className='status error';return;}
  const names=new Map((vehicles||[]).map(v=>[v.id,[v.matricula,v.modelo].filter(Boolean).join(' · ')||'Veículo']));
  const bounds=[];
- latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const speed=Math.max(0,Number(p.speed_kmh)||0);const moving=speed>3;const title=names.get(id)||'Veículo';const safeTitle=title.replace(/[&<>"']/g,'');const marker=L.marker([lat,lng],{icon:L.divIcon({className:'at-gps-marker-wrap',html:'<span class="at-gps-marker '+(moving?'is-moving':'is-stopped')+'" aria-label="'+(moving?'Em movimento':'Parado')+'"></span>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]})}).addTo(gpsMarkers);const when=dateLabel(p.recorded_at);marker.bindPopup('<strong>'+safeTitle+'</strong><br><span class="at-popup-state">'+(moving?'Em movimento':'Parado')+'</span><br>Velocidade: '+speed+' km/h<br>Última posição: '+when);gpsMarkersByVehicle.set(id,marker);bounds.push([lat,lng]);});
+ latest.forEach((p,id)=>{const lat=Number(p.latitude),lng=Number(p.longitude);if(!Number.isFinite(lat)||!Number.isFinite(lng))return;const speed=Math.max(0,Number(p.speed_kmh)||0);const moving=speed>3;const title=names.get(id)||'Veículo';const safeTitle=title.replace(/[&<>"']/g,'');const marker=L.marker([lat,lng],{icon:L.divIcon({className:'at-gps-marker-wrap',html:'<span class="at-gps-marker '+(moving?'is-moving':'is-stopped')+'" aria-label="'+(moving?'Em movimento':'Parado')+'"></span>',iconSize:[24,24],iconAnchor:[12,12],popupAnchor:[0,-12]})}).addTo(gpsMarkers);const when=dateLabel(p.recorded_at);marker.bindPopup('<div class="at-gps-popup"><div class="at-gps-popup-kicker">AUDENIA TRACKING</div><strong class="at-gps-popup-title">'+safeTitle+'</strong><div class="at-gps-popup-state '+(moving?'moving':'stopped')+'"><span></span>'+(moving?'Em movimento':'Parado')+'</div><div class="at-gps-popup-speed"><span>Velocidade</span><strong>'+speed+' km/h</strong></div><div class="at-gps-popup-time">Última posição: '+when+'</div></div>');gpsMarkersByVehicle.set(id,marker);bounds.push([lat,lng]);});
  if(bounds.length){gpsMap.fitBounds(bounds,{padding:[30,30],maxZoom:15});}
  box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';updateFleetDashboardMetrics();
 }

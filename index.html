@@ -1152,7 +1152,25 @@ th{position:sticky;top:0;z-index:1}
 #gpsAdminCard .at-gps-assignment-preview.is-ready{border-style:solid;border-color:#258d80;background:#10352f}
 #gpsAdminCard .at-gps-assignment-preview.is-ready strong{color:#9af0dc}
 @media(max-width:760px){#gpsAdminCard .at-gps-register-form{grid-template-columns:1fr}#gpsAdminCard .at-gps-register-submit button{width:100%}}
-</style></head>
+</style>
+<style id="audenia-tracking-history-management-2026">
+.at-gps-history-toolbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,260px);gap:13px;align-items:end;margin:14px 0 12px;padding:14px;background:linear-gradient(145deg,#102b40,#0b1c2c);border:1px solid #294b61;border-radius:13px}
+.at-gps-history-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.at-gps-history-stat{display:flex;flex-direction:column;gap:4px;padding:10px;background:#091a29;border:1px solid #29465b;border-radius:10px;min-width:0}
+.at-gps-history-stat small{font-size:.69rem;color:#a9bfd0}
+.at-gps-history-stat strong{font-size:1.35rem;color:#55e2d2;font-variant-numeric:tabular-nums}
+.at-gps-history-filter-label{display:block;margin:0 0 5px;color:#dceaf4;font-size:.76rem;font-weight:800}
+#gpsHistoryFilter{width:100%;min-height:44px;background:#f5fbff;color:#102536;border:1px solid #9db8c8;border-radius:9px;padding:9px;font-size:.9rem}
+.at-history-state{display:inline-flex;align-items:center;flex-wrap:wrap;gap:3px;padding:6px 9px;border-radius:20px;font-size:.75rem;font-weight:850;line-height:1.4}
+.at-history-state.is-active{background:#123d37;border:1px solid #287b68;color:#9af0d7}
+.at-history-state.is-removed{background:#3b2c24;border:1px solid #805c3c;color:#ffd39a}
+.at-history-date{color:inherit!important;font-size:.7rem!important}
+.at-history-notes{display:grid;gap:5px;min-width:150px;color:#c9d9e5;font-size:.76rem;line-height:1.45}
+.at-history-notes span+span{padding-top:5px;border-top:1px solid #345064;color:#ffd39a}
+#gpsHistoryRows td{vertical-align:middle}
+@media(max-width:650px){.at-gps-history-toolbar{grid-template-columns:1fr}.at-gps-history-summary{gap:6px}.at-gps-history-stat{padding:9px 7px}.at-gps-history-stat small{font-size:.62rem}.at-gps-history-stat strong{font-size:1.2rem}}
+</style>
+</head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
 <main>
@@ -1213,6 +1231,19 @@ th{position:sticky;top:0;z-index:1}
 <h2>Histórico de instalações e substituições</h2>
 <p class="muted">Consulta administrativa das instalações actuais e anteriores. Os registos encerrados permanecem guardados para auditoria.</p>
 <div class="actions"><span id="gpsHistoryCount" class="muted">A carregar histórico...</span></div>
+<div id="gpsHistoryToolbar" class="at-gps-history-toolbar">
+ <div class="at-gps-history-summary">
+  <span class="at-gps-history-stat"><small>Instalações activas</small><strong id="gpsHistoryActive">—</strong></span>
+  <span class="at-gps-history-stat"><small>Retiradas</small><strong id="gpsHistoryRemoved">—</strong></span>
+  <span class="at-gps-history-stat"><small>Total de movimentos</small><strong id="gpsHistoryTotal">—</strong></span>
+ </div>
+ <label class="at-gps-history-filter-label" for="gpsHistoryFilter">Mostrar histórico</label>
+ <select id="gpsHistoryFilter" aria-label="Filtrar histórico de instalações">
+  <option value="all">Todos os movimentos</option>
+  <option value="active">Instalações activas</option>
+  <option value="removed">GPS retirados</option>
+ </select>
+</div>
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Instalado em</th><th>Removido em</th><th>Observação</th><th>Operação</th></tr></thead><tbody id="gpsHistoryRows"><tr><td colspan="7">A carregar histórico...</td></tr></tbody></table></div>
 
 </div>
@@ -1882,22 +1913,49 @@ async function loadGpsInventory(){
   });
  }
  const history=gpsInstallationHistory;
- historyCount.textContent=String(history.length)+' instalação(ões) no histórico';
- if(!history.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Ainda não existem instalações registadas.';tr.appendChild(td);historyBody.appendChild(tr);}
- history.forEach(a=>{
+ historyCount.textContent=String(history.length)+' movimento(s) no histórico';
+ renderGpsInstallationHistory(history);
+}
+function renderGpsInstallationHistory(history){
+ const historyBody=$('gpsHistoryRows');
+ const active=history.filter(a=>!a.removed_at).length;
+ const removed=history.length-active;
+ $('gpsHistoryActive').textContent=String(active);
+ $('gpsHistoryRemoved').textContent=String(removed);
+ $('gpsHistoryTotal').textContent=String(history.length);
+ const filter=$('gpsHistoryFilter')?.value||'all';
+ const visible=history.filter(a=>filter==='active'?!a.removed_at:filter==='removed'?!!a.removed_at:true);
+ historyBody.replaceChildren();
+ if(!visible.length){
+  const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;
+  td.textContent=history.length?'Não existem movimentos para este filtro.':'Ainda não existem instalações registadas.';
+  tr.appendChild(td);historyBody.appendChild(tr);return;
+ }
+ visible.forEach(a=>{
   const tr=document.createElement('tr');
-  const state=a.removed_at?'Removido: '+dateLabel(a.removed_at):'Instalação actual';
-  const note=[a.installation_note,a.removal_note].filter(Boolean).join(' / ')||'—';
-  [a.company_name,a.vehicle_label,a.imei_suffix?'••••••••••'+a.imei_suffix:'—',[a.model,a.protocol].filter(Boolean).join(' · ')||'—',dateLabel(a.installed_at),state,note].forEach(v=>cell(tr,v));
+  const stateCell=document.createElement('td'),badge=document.createElement('span');
+  badge.className='at-history-state '+(a.removed_at?'is-removed':'is-active');
+  badge.textContent=a.removed_at?'GPS retirado':'Instalação activa';
+  if(a.removed_at){const date=document.createElement('small');date.className='at-history-date';date.textContent=dateLabel(a.removed_at);badge.append(' · ',date);}
+  stateCell.appendChild(badge);
+  const noteCell=document.createElement('td');
+  const noteWrap=document.createElement('div');noteWrap.className='at-history-notes';
+  const install=document.createElement('span');install.textContent='Instalação: '+(a.installation_note||'Sem observação');
+  noteWrap.appendChild(install);
+  if(a.removal_note){const removal=document.createElement('span');removal.textContent='Retirada: '+a.removal_note;noteWrap.appendChild(removal);}
+  noteCell.appendChild(noteWrap);
+  [a.company_name,a.vehicle_label,a.imei_suffix?'••••••••••'+a.imei_suffix:'—',[a.model,a.protocol].filter(Boolean).join(' · ')||'—',dateLabel(a.installed_at)].forEach(v=>cell(tr,v));
+  tr.append(stateCell,noteCell);
   const action=document.createElement('td');
   if(!a.removed_at){
    const btn=document.createElement('button');btn.type='button';btn.className='danger';btn.textContent='Retirar GPS';
    btn.addEventListener('click',()=>removeGpsAssignment(a.id,a.vehicle_label,a.imei_suffix));
    action.appendChild(btn);
-  }else{action.textContent='—';}
-  tr.appendChild(action);
-  historyBody.appendChild(tr);
+  }else{action.textContent='Movimento encerrado';}
+  tr.appendChild(action);historyBody.appendChild(tr);
  });
+}
+$('gpsHistoryFilter').addEventListener('change',()=>renderGpsInstallationHistory(gpsInstallationHistory));
 }
 $('gpsInventoryRefresh').addEventListener('click',loadGpsInventory);
 let gpsAdminVehicles=[];

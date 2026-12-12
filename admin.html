@@ -110,6 +110,33 @@ td .btn{min-height:35px;padding:8px 11px;font-size:12px}
 /* FASE 3 — GRÁFICOS REAIS DO TRACKING */
 .chartbox{margin-top:22px;padding:17px;border:1px solid #294b60;border-radius:14px;background:#0b1d2d}.chartbox h3{margin:0 0 4px;font-size:16px}.barlist{display:grid;gap:12px;margin-top:14px}.barrow{display:grid;grid-template-columns:105px minmax(50px,1fr) 28px;align-items:center;gap:10px;font-size:13px}.bartrack{height:10px;border-radius:20px;background:#203b50;overflow:hidden}.bartrack i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#20d6c2,#8aeee1)}.barrow b{color:#20d6c2;text-align:right}@media(max-width:480px){.barrow{grid-template-columns:85px minmax(40px,1fr) 24px;gap:7px}}
 </style>
+
+<style id="audenia-tracking-admin-finish-2026">
+/* Acabamento responsivo final — apenas apresentação, sem alterar dados ou permissões */
+html{scroll-behavior:smooth;scroll-padding-top:82px}
+body{overflow-x:hidden}
+#dashboard>.panel{min-width:0}
+#dashboard .panel{scroll-margin-top:82px}
+.table-wrap{max-width:100%;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.phase6-finance{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0}
+.phase6-finance .stat{min-width:0}
+.phase6-finance .stat b{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.admin-side-nav a{border-radius:9px;transition:background .18s ease,color .18s ease}
+.admin-side-nav a:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #20d6c2;outline-offset:3px}
+@media(max-width:760px){
+ html{scroll-padding-top:76px}
+ #dashboard{min-width:0}
+ .admin-side-nav{max-width:100%;scrollbar-width:thin}
+ #dashboard>.panel{width:100%;padding:16px}
+ .phase6-finance{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .phase5-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .phase5-tools input{grid-column:1/-1;min-width:0;width:100%}
+ .phase5-tools button{min-height:44px}
+ .table-wrap{margin-inline:-3px}
+}
+@media(max-width:390px){.phase6-finance{grid-template-columns:1fr}.stats{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.admin-side-nav a{transition:none}}
+</style>
 </head>
 <body>
 <header><div><h1>Audenia Tracking · Administração</h1><p>Gestão de clientes, veículos, assinaturas e pagamentos</p></div><button id="logout" class="btn secondary hidden">Terminar sessão</button></header>

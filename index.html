@@ -1170,6 +1170,16 @@ th{position:sticky;top:0;z-index:1}
 #gpsHistoryRows td{vertical-align:middle}
 @media(max-width:650px){.at-gps-history-toolbar{grid-template-columns:1fr}.at-gps-history-summary{gap:6px}.at-gps-history-stat{padding:9px 7px}.at-gps-history-stat small{font-size:.62rem}.at-gps-history-stat strong{font-size:1.2rem}}
 </style>
+<style id="audenia-tracking-profile-overview-2026">
+.at-gps-profile-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:16px}
+.at-gps-profile-overview-item{display:flex;flex-direction:column;justify-content:center;gap:5px;min-width:0;padding:11px 12px;border:1px solid #31536a;border-radius:11px;background:#0b2030}
+.at-gps-profile-overview-item span{color:#a9c2d2;font-size:.69rem;font-weight:750;line-height:1.35}
+.at-gps-profile-overview-item strong{color:#f2fbff;font-size:.98rem;line-height:1.3;overflow-wrap:anywhere}
+.at-gps-profile-overview-item.is-status{border-color:#258d80;background:#10352f}
+.at-gps-profile-overview-item.is-status strong{color:#9af0dc}
+@media(max-width:650px){.at-gps-profile-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.at-gps-profile-overview-item{padding:10px}}
+@media(max-width:360px){.at-gps-profile-overview{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
@@ -1210,6 +1220,7 @@ th{position:sticky;top:0;z-index:1}
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th><th>Gestão</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="8">A carregar inventário...</td></tr></tbody></table></div>
 <div id="gpsDeviceProfilePanel" class="card hidden" aria-live="polite">
  <div class="at-gps-profile-head"><div><div class="at-gps-profile-kicker">FICHA DO EQUIPAMENTO</div><h3 id="gpsDeviceProfileTitle">Detalhes do GPS</h3><p id="gpsDeviceProfileSubtitle" class="muted"></p></div><button type="button" class="secondary" id="gpsDeviceProfileClose">Fechar ficha</button></div>
+ <div id="gpsDeviceProfileOverview" class="at-gps-profile-overview" aria-live="polite"></div>
  <div id="gpsDeviceProfileGrid" class="at-gps-profile-grid"></div>
  <div class="at-gps-profile-links">
   <section><h4>Instalações deste equipamento</h4><div id="gpsDeviceProfileInstallations" class="at-gps-profile-records"><p>Seleccione um equipamento para consultar.</p></div></section>
@@ -1835,6 +1846,13 @@ function openGpsDeviceProfile(device){
  $('gpsDeviceProfileTitle').textContent=device.model||'Equipamento GPS';
  $('gpsDeviceProfileSubtitle').textContent=[device.company_name||'Empresa não identificada',device.vehicle_label||'Veículo não associado'].join(' · ');
  const status=gpsStatusLabels[device.status]||(!device.is_active?'Desactivado':!device.last_seen_at?'A aguardar primeiro sinal':'Sem comunicação / activo');
+ const installMatches=gpsInstallationHistory.filter(x=>profileRecordMatches(x,device));
+ const activeInstalls=installMatches.filter(x=>!x.removed_at).length;
+ const closedInstalls=installMatches.length-activeInstalls;
+ const repairMatches=Array.isArray(gpsMaintenanceItems)?gpsMaintenanceItems.filter(x=>profileRecordMatches(x,device)):[];
+ const overview=$('gpsDeviceProfileOverview');overview.replaceChildren();
+ const overviewItems=[['Estado actual',status],['Instalações activas',String(activeInstalls)],['Instalações encerradas',String(closedInstalls)],['Registos de manutenção',gpsMaintenanceItems.length?String(repairMatches.length):'Não carregados']];
+ overviewItems.forEach(([label,value],index)=>{const item=document.createElement('div');item.className='at-gps-profile-overview-item'+(index===0?' is-status':'');const small=document.createElement('span');small.textContent=label;const strong=document.createElement('strong');strong.textContent=value;item.append(small,strong);overview.appendChild(item);});
  const fields=[['Empresa',device.company_name],['Veículo',device.vehicle_label],['IMEI (protegido)',device.imei_suffix?'••••••••••'+device.imei_suffix:'Não disponível'],['Modelo',device.model],['Protocolo',device.protocol],['Estado',status],['Última comunicação',dateLabel(device.last_seen_at)],['Registado em',dateLabel(device.created_at)]];
  grid.replaceChildren();
  fields.forEach(([label,value])=>{const item=document.createElement('div');item.className='at-gps-profile-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value===null||value===undefined||value===''?'—':String(value);item.append(name,val);grid.appendChild(item);});

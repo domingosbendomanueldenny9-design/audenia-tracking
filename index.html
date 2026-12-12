@@ -710,6 +710,50 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+<style id="audenia-tracking-view-header-2026">
+#fleetDashboard .at-dashboard-top{
+ position:relative;
+ overflow:hidden;
+ border-color:#28566c;
+ box-shadow:0 12px 30px #0002;
+}
+#fleetDashboard .at-dashboard-top:before{
+ content:"";
+ position:absolute;
+ inset:0 auto 0 0;
+ width:4px;
+ background:linear-gradient(180deg,#20d6c2,#3b9cce);
+}
+#fleetDashboard .at-dashboard-top>div:first-child{min-width:0;padding-left:5px}
+#fleetDashboard .at-dashboard-top .at-eyebrow{
+ color:#66dfd5;
+ font-weight:900;
+ letter-spacing:1.7px;
+}
+#fleetDashboard .at-dashboard-top h2{
+ margin:7px 0 5px;
+ font-size:clamp(1.25rem,2.2vw,1.65rem);
+ line-height:1.2;
+}
+#fleetDashboard .at-dashboard-top p{
+ max-width:720px;
+ line-height:1.55;
+}
+#fleetDashboard .at-top-pill{
+ flex:0 0 auto;
+ font-weight:800;
+}
+@media(max-width:600px){
+ #fleetDashboard .at-dashboard-top{
+  align-items:flex-start;
+  flex-direction:column;
+  padding:16px 15px 15px 18px;
+  gap:12px;
+ }
+ #fleetDashboard .at-dashboard-top .at-top-pill{white-space:normal}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
@@ -951,7 +995,7 @@ th{position:sticky;top:0;z-index:1}
 <button type="button" class="at-side-link at-client-payments-nav hidden" id="atClientPaymentsNav" data-at-view="client-payments" aria-pressed="false"><span class="at-nav-icon">▣</span><span>Os meus pagamentos</span></button>
 
 <div class="at-sidebar-note"><span class="at-live-dot"></span> Plataforma ligada<br><small>O sinal depende dos equipamentos e do servidor GPS.</small></div></aside>
-<div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow">CENTRO DE OPERAÇÕES</div><h2>Painel da frota</h2><p>Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
+<div class="at-dashboard-main"><div class="at-dashboard-top"><div><div class="at-eyebrow" id="atViewEyebrow">CENTRO DE OPERAÇÕES</div><h2 id="atViewTitle">Painel da frota</h2><p id="atViewDescription">Visualização e controlo dos veículos associados à sua empresa.</p></div><div class="at-top-pill"><span class="at-live-dot"></span> Sessão autenticada</div></div>
 <div class="at-dashboard-grid"><div class="at-vehicle-column"><section class="card hidden" id="vehiclesCard"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Veículos registados</h2><button type="button" class="secondary" id="refreshVehicles">Actualizar lista</button></div><p class="muted"><small>O estado GPS é calculado pela última comunicação recebida pelo servidor. “Online” não substitui a confirmação da posição no mapa.</small></p><div id="vehicleCardsGrid" class="at-vehicle-cards hidden" aria-live="polite"></div><div class="table-wrap"><table><thead><tr><th>Matrícula</th><th>Modelo</th><th>IMEI</th><th>Estado GPS</th><th>Proprietário</th><th>Telefone</th><th>Ação</th></tr></thead><tbody id="vehicleRows"></tbody></table></div><p id="emptyVehicles" class="muted">Ainda não há veículos registados.</p></section>
 </div><div class="at-map-column"><section class="card hidden" id="gpsMapSection"><div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Mapa de localização GPS</h2><button type="button" class="secondary" id="refreshGpsMap">Actualizar mapa</button></div><p id="gpsMapMessage" class="status">A consultar posições GPS...</p><div class="at-map-legend" aria-label="Legenda do mapa"><span><i class="at-gps-marker is-moving"></i> Em movimento</span><span><i class="at-gps-marker is-stopped"></i> Parado</span></div><div id="gpsMap" style="height:360px;width:100%;border-radius:12px;border:1px solid var(--line);z-index:1"></div><p class="muted"><small>O mapa só apresenta posições recebidas dos equipamentos. Sem dados GPS, não será apresentada localização fictícia.</small></p></section>
 <section class="card hidden" id="fleetSection"><h2 id="frota">Registar veículo</h2><form id="vehicleForm" class="grid">
@@ -1019,10 +1063,29 @@ function updateFleetDashboardMetrics(){
  }
 }
 function setFleetView(view){
+ const viewCopy={
+  map:['CENTRO DE OPERAÇÕES','Mapa em tempo real','Acompanhe no mapa as posições GPS recebidas e consulte os indicadores da frota.'],
+  vehicles:['GESTÃO DA FROTA','Os meus veículos','Consulte os veículos registados, os seus dados e o estado da comunicação GPS.'],
+  register:['GESTÃO DA FROTA','Registar veículo','Adicione um veículo à empresa associada à sua conta.'],
+  'gps-admin':['ADMINISTRAÇÃO','Equipamentos GPS','Consulte e acompanhe os equipamentos GPS registados na plataforma.'],
+  'gps-report':['ADMINISTRAÇÃO','Relatório GPS','Consulte o histórico e os relatórios de manutenção dos equipamentos GPS.'],
+  clients:['ADMINISTRAÇÃO','Gestão de clientes','Consulte as contas de clientes e a informação associada.'],
+  companies:['ADMINISTRAÇÃO','Empresas','Consulte empresas, membros, veículos e equipamentos associados.'],
+  control:['CENTRO DE CONTROLO','Centro de controlo','Acompanhe a actividade administrativa e os alertas da plataforma.'],
+  billing:['GESTÃO FINANCEIRA','Mensalidades','Consulte planos, mensalidades e pagamentos submetidos.'],
+  account:['A MINHA CONTA','Perfil da conta','Consulte as informações da sua sessão e do seu perfil.'],
+  'client-payments':['GESTÃO FINANCEIRA','Os meus pagamentos','Consulte os pagamentos submetidos e o respectivo estado.']
+ };
+ const grid=document.querySelector('.at-dashboard-grid');
  const grid=document.querySelector('.at-dashboard-grid');
  if(!grid)return;
  const allowed=['map','vehicles','register','gps-admin','gps-report','clients','companies','control','billing','account','client-payments'];
  const active=allowed.includes(view)?view:'map';
+ const copy=viewCopy[active]||viewCopy.map;
+ const eyebrow=document.getElementById('atViewEyebrow'),title=document.getElementById('atViewTitle'),description=document.getElementById('atViewDescription');
+ if(eyebrow)eyebrow.textContent=copy[0];
+ if(title)title.textContent=copy[1];
+ if(description)description.textContent=copy[2];
  const fleetView=['map','vehicles','register'].includes(active);
  grid.classList.toggle('hidden',!fleetView);
  grid.classList.remove('at-view-map','at-view-vehicles','at-view-register');

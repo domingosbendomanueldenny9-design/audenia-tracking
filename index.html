@@ -1613,6 +1613,82 @@ th{position:sticky;top:0;z-index:1}
  #companyManagementSection #companyDetailPanel .table-wrap{max-height:290px}
 }
 </style>
+\n
+<style id="audenia-tracking-billing-finance-2026">
+/* Mensalidades e pagamentos — acabamento visual sem alterar operações */
+#billingSection>h2{color:#f2f8ff;letter-spacing:-.025em;margin-bottom:8px}
+#billingSection>p.muted{max-width:850px;line-height:1.65}
+#billingSection>h3{
+ margin:23px 0 12px;padding-left:11px;border-left:3px solid #18bdb4;
+ color:#eaf6fc;font-size:1rem;letter-spacing:-.01em
+}
+#billingSection>form.grid{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;
+ padding:16px;margin:12px 0 10px;border:1px solid #34556d;
+ border-radius:14px;background:linear-gradient(145deg,#102a40,#0a1b2b)
+}
+#billingSection>form.grid>div{min-width:0}
+#billingSection label{
+ display:block;margin:0 0 7px;color:#d8eaf3;font-size:.78rem;font-weight:800
+}
+#billingSection input:not([type="checkbox"]),
+#billingSection select,#billingSection textarea{
+ width:100%;min-width:0;min-height:45px;padding:10px 11px;box-sizing:border-box;
+ border:1px solid #9db8c8!important;border-radius:10px!important;
+ background:#f6fbff!important;color:#142d3c!important;font:inherit
+}
+#billingSection textarea{min-height:92px;resize:vertical}
+#billingSection input[type="checkbox"]{accent-color:#12aaa5}
+#billingSection button{
+ min-height:43px;padding:10px 15px;border-radius:10px;font-weight:850
+}
+#billingSection form.grid button{margin-top:9px}
+#billingSection #planActive{margin-right:7px}
+#billingSection #planCards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+ gap:12px;margin:12px 0
+}
+#billingSection #planCards>.card,
+#billingSection #planCards>div{
+ min-width:0;padding:15px!important;border:1px solid #365a70!important;
+ border-top:3px solid #19bdb4!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#183b54,#10283d)!important;
+ color:#eaf4fb!important;overflow-wrap:anywhere
+}
+#billingSection .table-wrap{
+ margin:12px 0 8px;border:1px solid #34556d!important;border-radius:13px;
+ background:#091b2a;box-shadow:0 8px 20px #02091422
+}
+#billingSection .table-wrap table{
+ width:100%;min-width:760px;border-collapse:separate;border-spacing:0
+}
+#billingSection .table-wrap thead th{
+ position:sticky;top:0;z-index:1;padding:12px 11px;
+ background:#1a4058!important;color:#e5f6fb!important;
+ font-size:.72rem;font-weight:850;letter-spacing:.04em;
+ text-transform:uppercase;white-space:nowrap
+}
+#billingSection .table-wrap tbody td{
+ padding:12px 11px;color:#dceaf4!important;font-size:.82rem;line-height:1.5;
+ border-bottom:1px solid #29465b!important;vertical-align:middle
+}
+#billingSection .table-wrap tbody tr:nth-child(even){background:#10283b}
+#billingSection .table-wrap tbody tr:hover{background:#173a50}
+#billingSection #emptySubscriptions,#billingSection #emptyPayments{
+ padding:11px 13px;border:1px dashed #45657b;border-radius:10px;color:#bfd2df
+}
+@media(max-width:650px){
+ #billingSection>form.grid{grid-template-columns:1fr;padding:13px;gap:10px}
+ #billingSection>form.grid button{width:100%}
+ #billingSection #planCards{grid-template-columns:1fr}
+ #billingSection .table-wrap{max-height:430px;overflow:auto}
+}
+@media(max-width:390px){
+ #billingSection{padding:13px!important}
+ #billingSection input:not([type="checkbox"]),#billingSection select,#billingSection textarea{font-size:16px}
+ #billingSection .table-wrap{max-height:380px}
+}
+</style>
 \n</head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

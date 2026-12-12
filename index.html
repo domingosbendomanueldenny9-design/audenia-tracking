@@ -652,7 +652,6 @@ function showGpsMaintenanceHistory(id){
  $('gpsMaintenanceHistoryPanel').scrollIntoView({behavior:'smooth',block:'start'});
 }
 $('gpsMaintenanceHistoryClose').addEventListener('click',()=>$('gpsMaintenanceHistoryPanel').classList.add('hidden'));
-\n
 let maintenanceReportItems=[];
 function getFilteredMaintenanceReport(){
  const from=$('maintenanceReportFrom').value,to=$('maintenanceReportTo').value,company=$('maintenanceReportCompany').value;

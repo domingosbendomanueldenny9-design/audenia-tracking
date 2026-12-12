@@ -1047,6 +1047,54 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+
+<style id="audenia-tracking-gps-reports-polish-2026">
+/* Relatórios GPS: hierarquia visual, leitura financeira e filtros; sem alterar cálculos ou operações. */
+#gpsMaintenanceSection>h2:first-child{font-size:clamp(1.35rem,2.8vw,1.85rem);line-height:1.2;margin-bottom:8px}
+#gpsMaintenanceSection>h2:first-child:before{content:"RELATÓRIOS E MANUTENÇÃO";display:block;color:#4ddbd0;font-size:.68rem;letter-spacing:.14em;font-weight:900;margin-bottom:9px}
+#gpsMaintenanceSection>p.muted{max-width:850px;line-height:1.65}
+#gpsFleetReportMetrics{margin-top:18px}
+#gpsFleetReportMetrics>.card{position:relative;overflow:hidden;min-height:112px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+#gpsFleetReportMetrics>.card:after{content:"";position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:4px;background:#20c7bd}
+#gpsFleetReportMetrics strong{padding-left:5px;font-size:.76rem;letter-spacing:.025em}
+#gpsFleetReportMetrics h2{padding-left:5px;font-variant-numeric:tabular-nums}
+#gpsMaintenanceSection>h3{padding-bottom:9px;border-bottom:1px solid #31536a}
+#gpsMaintenanceSection label{display:block;color:#d9eaf3;font-size:.8rem;font-weight:800;margin:0 0 7px}
+#gpsMaintenanceSection input,#gpsMaintenanceSection select,#gpsMaintenanceSection textarea{box-sizing:border-box;width:100%;max-width:100%;min-height:45px;padding:10px 12px;border-radius:10px}
+#gpsMaintenanceSection input:focus,#gpsMaintenanceSection select:focus,#gpsMaintenanceSection textarea:focus{outline:3px solid #22c9bd55;outline-offset:1px}
+#gpsMaintenanceSection>.grid:not(#gpsFleetReportMetrics){gap:12px;margin-top:14px}
+#gpsMaintenanceSection>.grid>.card{min-height:92px;display:flex;flex-direction:column;justify-content:center}
+#gpsMaintenanceSection>.grid>.card strong{font-size:.76rem;letter-spacing:.025em}
+#maintenanceReportCount,#maintenanceReportTotal{font-variant-numeric:tabular-nums}
+#maintenanceReportTotal{color:#6ff0d8!important}
+#maintenanceReportApply,#maintenanceReportExport,#gpsMaintenanceRefresh{min-height:44px;padding:10px 15px;font-weight:850}
+#maintenanceReportApply{background:linear-gradient(110deg,#087f91,#16b9b0)!important;color:#fff!important}
+#maintenanceReportExport,#gpsMaintenanceRefresh{border:1px solid #477187!important;background:#193a51!important;color:#e6f8fb!important}
+#maintenanceReportRows td,#gpsMaintenanceRows td{font-size:.82rem;line-height:1.5}
+#maintenanceReportRows td:nth-child(6),#gpsMaintenanceRows td:nth-child(7){font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800}
+#maintenanceReportRows tr,#gpsMaintenanceRows tr{border-bottom:1px solid #29465f}
+#gpsMaintenanceHistoryPanel{border:1px solid #327b83!important;border-radius:14px!important;padding:16px!important;background:#102b40!important}
+#gpsMaintenanceHistoryPanel h3{margin-top:0}
+#gpsMaintenanceHistoryTotal{padding:10px 12px;border-radius:9px;background:#0b2030;color:#aef5e8!important;font-weight:800}
+@media(max-width:760px){
+ #gpsFleetReportMetrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #gpsMaintenanceSection>.grid:not(#gpsFleetReportMetrics){grid-template-columns:1fr}
+ #gpsMaintenanceSection>.grid>.card{min-height:78px}
+ #gpsMaintenanceSection .actions{align-items:stretch}
+ #gpsMaintenanceSection .actions button{width:100%}
+ #maintenanceReportApply,#maintenanceReportExport{flex:1 1 100%}
+}
+@media(max-width:390px){
+ #gpsFleetReportMetrics{grid-template-columns:1fr}
+ #gpsFleetReportMetrics>.card{min-height:88px}
+ #gpsMaintenanceSection>h2:first-child:before{font-size:.62rem}
+ #gpsMaintenanceSection .table-wrap{max-height:390px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gpsMaintenanceSection *{scroll-behavior:auto!important;transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

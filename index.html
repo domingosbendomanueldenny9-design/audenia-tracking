@@ -184,6 +184,10 @@ th{position:sticky;top:0;z-index:1}
 .at-locate-vehicle{width:100%;margin-top:11px;background:#153b50!important;border:1px solid #287b85!important;color:#a9fff0!important;box-shadow:none!important}
 .at-locate-vehicle:disabled{opacity:.55}
 .at-vehicle-card:focus-within{border-color:#20d6c2;box-shadow:0 0 0 2px #20d6c222}
+.at-vehicle-card.is-selected{border:2px solid #19c6bd;background:#102b3c;box-shadow:0 0 0 3px #19c6bd25,0 12px 28px #07172230}
+.at-vehicle-card.is-selected .at-vehicle-model{color:#d8f5f2}
+.at-vehicle-card.is-selected .at-vehicle-detail{border-color:#287b85}
+.at-vehicle-card.is-selected .at-locate-vehicle{background:#19c6bd!important;color:#06212b!important;border-color:#19c6bd!important}
 </style>
 
 </head>
@@ -643,8 +647,12 @@ async function loadGpsMap(){
  box.textContent=latest.size+' veículo(s) com posição recebida. A data apresentada corresponde à última posição guardada.';box.className='status ok';updateFleetDashboardMetrics();
 }
 function focusVehicleOnMap(vehicleId){
+ document.querySelectorAll('.at-vehicle-card.is-selected').forEach(card=>{card.classList.remove('is-selected');card.removeAttribute('aria-current');});
+ const card=[...document.querySelectorAll('.at-vehicle-card')].find(item=>item.dataset.vehicleId===String(vehicleId));
+ if(card){card.classList.add('is-selected');card.setAttribute('aria-current','true');}
  const marker=gpsMarkersByVehicle.get(vehicleId);
- if(!gpsMap||!marker){const box=$('gpsMapMessage');box.textContent='Ainda não existe uma posição GPS real para este veículo. Quando o equipamento enviar uma posição, poderá localizá-lo aqui.';box.className='status';$('gpsMapSection').scrollIntoView({behavior:'smooth',block:'start'});return;}
+ if(!gpsMap||!marker){const box=$('gpsMapMessage');box.textContent='Este veículo está seleccionado, mas ainda não existe uma posição GPS real disponível. Quando o equipamento enviar uma posição, poderá localizá-lo aqui.';box.className='status';$('gpsMapSection').scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const box=$('gpsMapMessage');box.textContent='Veículo seleccionado. A mostrar a última posição GPS recebida.';box.className='status ok';
  $('gpsMapSection').scrollIntoView({behavior:'smooth',block:'start'});
  gpsMap.setView(marker.getLatLng(),Math.max(gpsMap.getZoom(),15),{animate:true});marker.openPopup();
 }
@@ -678,7 +686,7 @@ async function loadVehicles(){
  const cards=$('vehicleCardsGrid');cards.replaceChildren();
  (data||[]).forEach(v=>{
   const status=gpsStatus(v.id),device=devices.get(v.id);
-  const card=document.createElement('article');card.className='at-vehicle-card';
+  const card=document.createElement('article');card.className='at-vehicle-card';card.dataset.vehicleId=String(v.id);
   const head=document.createElement('div');head.className='at-vehicle-card-head';
   const title=document.createElement('strong');title.textContent=v.matricula||'Matrícula não indicada';
   const badge=document.createElement('span');

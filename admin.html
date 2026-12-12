@@ -128,6 +128,12 @@ td .btn{min-height:35px;padding:8px 11px;font-size:12px}
 <div class="panel" id="tracking-new-subscription"><h2>Criar assinatura para um veículo</h2><form id="newSubForm"><div class="grid2"><div class="field"><label>Cliente</label><select id="companySelect" required></select></div><div class="field"><label>Veículo</label><select id="vehicleSelect" required></select></div><div class="field"><label>Plano</label><select id="planSelect" required></select></div><div class="field"><label>Data de início</label><input id="startDate" type="date" required></div></div><button class="btn" type="submit">Criar assinatura</button><div id="subMsg" class="message"></div></form></div>
 <div class="panel" id="tracking-payments"><h2>Pagamentos submetidos</h2><div class="phase5-tools"><input id="trackPaymentsSearch" type="search" placeholder="Pesquisar referência, método ou estado..." aria-label="Pesquisar referência, método ou estado"><button type="button" class="btn secondary" id="trackPaymentsCsv">Exportar CSV</button><button type="button" class="btn secondary" id="trackPaymentsPrint">Imprimir</button></div><div class="table-wrap"><table><thead><tr><th>Data</th><th>Valor</th><th>Meses</th><th>Método / referência</th><th>Estado</th><th>Acção</th></tr></thead><tbody id="paymentsRows"></tbody></table></div></div>
 </section>
+
+<div class="panel" id="tracking-expenses"><h2>Despesas e resultado mensal · Audenia Tracking</h2><p class="muted">Registos exclusivos do negócio de rastreamento GPS. O resultado é calculado com pagamentos confirmados menos despesas registadas.</p>
+<div class="field"><label for="trackExpenseMonth">Mês do relatório</label><input id="trackExpenseMonth" type="month"></div>
+<div class="phase6-finance"><div class="stat"><b id="trackExpenseRevenue">0 Kz</b><span>Receitas confirmadas no mês</span></div><div class="stat"><b id="trackExpenseTotal">0 Kz</b><span>Despesas registadas no mês</span></div><div class="stat"><b id="trackExpenseProfit">0 Kz</b><span>Resultado do mês</span></div></div>
+<form id="trackExpenseForm"><div class="grid2"><div class="field"><label for="trackExpenseDesc">Descrição da despesa</label><input id="trackExpenseDesc" required minlength="3" maxlength="180" placeholder="Ex.: compra de equipamento GPS"></div><div class="field"><label for="trackExpenseCategory">Categoria</label><select id="trackExpenseCategory" required><option>Equipamentos GPS</option><option>Instalação e assistência</option><option>Internet e servidores</option><option>Transporte e combustível</option><option>Salários e serviços</option><option>Marketing</option><option>Manutenção</option><option>Outros</option></select></div><div class="field"><label for="trackExpenseValue">Valor (Kz)</label><input id="trackExpenseValue" type="number" min="1" step="0.01" required></div><div class="field"><label for="trackExpenseDate">Data da despesa</label><input id="trackExpenseDate" type="date" required></div></div><div class="field"><label for="trackExpenseNotes">Observações (opcional)</label><input id="trackExpenseNotes" maxlength="500"></div><button class="btn" type="submit">Registar despesa</button><div id="trackExpenseMsg" class="message" role="status"></div></form>
+<div class="table-wrap"><table><thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th>Valor</th></tr></thead><tbody id="trackExpenseRows"><tr><td colspan="4">A carregar despesas…</td></tr></tbody></table></div><div class="phase5-actions"><button class="btn secondary" type="button" id="trackExpenseCsv">Exportar despesas CSV</button><button class="btn secondary" type="button" id="trackExpensePrint">Imprimir</button></div></div>
 <div id="globalMsg" class="message"></div>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -135,7 +141,7 @@ td .btn{min-height:35px;padding:8px 11px;font-size:12px}
 const SUPABASE_URL="https://ykseorzdpqvivnlgydeh.supabase.co";
 const SUPABASE_KEY="sb_publishable_aaPVs8U1e8gKTrCM1oYYiA_mm_ZV9xF";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let companies=[],vehicles=[],plans=[],subscriptions=[];
+let companies=[],vehicles=[],plans=[],subscriptions=[],trackingPaymentRows=[],trackingExpenseRows=[];
 const el=id=>document.getElementById(id);
 const fmtDate=v=>v?new Date(v).toLocaleDateString('pt-AO'):'—';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -145,7 +151,7 @@ async function showSession(session){
  if(!session){el('loginBox').classList.remove('hidden');el('dashboard').classList.add('hidden');el('logout').classList.add('hidden');return}
  const {data:admin,error}=await db.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
  if(error||!admin){await db.auth.signOut();msg('loginMsg','Esta conta não tem permissões de administrador.',true);return}
- el('loginBox').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');el('adminEmail').textContent=session.user.email||'';await loadData();
+ el('loginBox').classList.add('hidden');el('dashboard').classList.remove('hidden');el('logout').classList.remove('hidden');el('adminEmail').textContent=session.user.email||'';await loadData();await loadTrackingExpenses();
 }
 async function loadData(){
  msg('globalMsg','A actualizar…');
@@ -157,7 +163,7 @@ async function loadData(){
   db.from('subscription_payments').select('*').order('submitted_at',{ascending:false})
  ]);
  for(const x of [c,v,p,s,pay]) if(x.error){msg('globalMsg','Erro ao carregar dados: '+x.error.message,true);return}
- companies=c.data||[];vehicles=v.data||[];plans=p.data||[];subscriptions=s.data||[];
+ companies=c.data||[];vehicles=v.data||[];plans=p.data||[];subscriptions=s.data||[];trackingPaymentRows=pay.data||[];
  const due=subscriptions.filter(x=>['pending','expired','suspended'].includes(x.status)|| (x.expires_at&&new Date(x.expires_at)<new Date()&&x.status==='active')).length;
  el('countClients').textContent=companies.length;el('countVehicles').textContent=vehicles.length;el('countDue').textContent=due;
  renderClients();renderSubs();renderPayments(pay.data||[]);renderTrackingChart();
@@ -169,6 +175,28 @@ async function loadData(){
  el('trackRecurringEstimate').textContent=subscriptions.filter(x=>x.status==='active').reduce((n,x)=>n+Number(x.monthly_price_kz||0),0).toLocaleString('pt-AO')+' Kz';
  phase7Months(paymentRows,'submitted_at','amount_kz','status','confirmed','trackingMonthlyRevenue');fillSelects();msg('globalMsg','Dados actualizados.');
 }
+
+const trackingMoney=n=>Number(n||0).toLocaleString('pt-AO',{maximumFractionDigits:2})+' Kz';
+function selectedTrackingMonth(){return el('trackExpenseMonth').value||new Date().toISOString().slice(0,7)}
+function renderTrackingExpenses(){
+ const month=selectedTrackingMonth(),items=trackingExpenseRows.filter(x=>String(x.data_despesa).slice(0,7)===month);
+ const revenue=trackingPaymentRows.filter(x=>x.status==='confirmed'&&String(x.submitted_at||'').slice(0,7)===month).reduce((s,x)=>s+Number(x.amount_kz||0),0);
+ const expenses=items.reduce((s,x)=>s+Number(x.valor_kz||0),0);
+ el('trackExpenseRevenue').textContent=trackingMoney(revenue);el('trackExpenseTotal').textContent=trackingMoney(expenses);el('trackExpenseProfit').textContent=trackingMoney(revenue-expenses);
+ el('trackExpenseRows').innerHTML=items.length?items.map(x=>'<tr><td>'+new Date(x.data_despesa+'T00:00:00').toLocaleDateString('pt-AO')+'</td><td>'+safeExpense(x.descricao)+'</td><td>'+safeExpense(x.categoria)+'</td><td>'+trackingMoney(x.valor_kz)+'</td></tr>').join(''):'<tr><td colspan="4">Não existem despesas neste mês.</td></tr>';
+}
+function safeExpense(v){return String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function loadTrackingExpenses(){
+ const {data,error}=await db.from('tracking_expenses').select('id,descricao,categoria,valor_kz,data_despesa,observacoes,criado_em').order('data_despesa',{ascending:false});
+ if(error){msg('trackExpenseMsg','Não foi possível carregar despesas: '+error.message,true);return}
+ trackingExpenseRows=data||[];renderTrackingExpenses();
+}
+el('trackExpenseMonth').value=new Date().toISOString().slice(0,7);el('trackExpenseDate').value=new Date().toISOString().slice(0,10);
+el('trackExpenseMonth').addEventListener('change',renderTrackingExpenses);
+el('trackExpenseForm').addEventListener('submit',async e=>{e.preventDefault();const btn=e.currentTarget.querySelector('button[type="submit"]');btn.disabled=true;msg('trackExpenseMsg','A registar despesa…');const payload={descricao:el('trackExpenseDesc').value.trim(),categoria:el('trackExpenseCategory').value,valor_kz:Number(el('trackExpenseValue').value),data_despesa:el('trackExpenseDate').value,observacoes:el('trackExpenseNotes').value.trim()||null};const {error}=await db.from('tracking_expenses').insert(payload);btn.disabled=false;if(error){msg('trackExpenseMsg','Erro ao registar despesa: '+error.message,true);return}msg('trackExpenseMsg','Despesa registada com sucesso.');el('trackExpenseForm').reset();el('trackExpenseDate').value=new Date().toISOString().slice(0,10);await loadTrackingExpenses()});
+el('trackExpenseCsv').addEventListener('click',()=>{const month=selectedTrackingMonth(),items=trackingExpenseRows.filter(x=>String(x.data_despesa).slice(0,7)===month),rows=[['Data','Descrição','Categoria','Valor Kz'],...items.map(x=>[x.data_despesa,x.descricao,x.categoria,x.valor_kz])],csv=rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n'),a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8;'}));a.href=u;a.download='despesas-audenia-tracking-'+month+'.csv';a.click();URL.revokeObjectURL(u)});
+el('trackExpensePrint').addEventListener('click',()=>window.print());
+
 function phase7Months(items,dateField,amountField,statusField,paidValue,containerId){const now=new Date(),months=[];for(let n=5;n>=0;n--){const d=new Date(now.getFullYear(),now.getMonth()-n,1);months.push({key:d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0'),label:d.toLocaleDateString('pt-AO',{month:'short',year:'2-digit'}),total:0,count:0});}for(const item of items){if(item[statusField]!==paidValue||!item[dateField])continue;const key=String(item[dateField]).slice(0,7),m=months.find(x=>x.key===key);if(m){m.total+=Number(item[amountField]||0);m.count++;}}const max=Math.max(1,...months.map(x=>x.total));document.getElementById(containerId).innerHTML=months.map(m=>'<div class="phase7-month"><span>'+m.label+'</span><div class="phase7-track"><i style="width:'+Math.round(m.total/max*100)+'%"></i></div><strong>'+m.total.toLocaleString('pt-AO')+' Kz</strong><small>'+m.count+' pagamento(s)</small></div>').join('');}
 function renderTrackingChart(){
  const states=[['active','Activas'],['pending','Pendentes'],['expired','Vencidas'],['suspended','Suspensas'],['cancelled','Canceladas']];

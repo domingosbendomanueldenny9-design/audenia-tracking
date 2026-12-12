@@ -103,6 +103,9 @@ td .btn{min-height:35px;padding:8px 11px;font-size:12px}
 }
 @media(min-width:701px) and (max-width:980px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+/* FASE 3 — GRÁFICOS REAIS DO TRACKING */
+.chartbox{margin-top:22px;padding:17px;border:1px solid #294b60;border-radius:14px;background:#0b1d2d}.chartbox h3{margin:0 0 4px;font-size:16px}.barlist{display:grid;gap:12px;margin-top:14px}.barrow{display:grid;grid-template-columns:105px minmax(50px,1fr) 28px;align-items:center;gap:10px;font-size:13px}.bartrack{height:10px;border-radius:20px;background:#203b50;overflow:hidden}.bartrack i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#20d6c2,#8aeee1)}.barrow b{color:#20d6c2;text-align:right}@media(max-width:480px){.barrow{grid-template-columns:85px minmax(40px,1fr) 24px;gap:7px}}
 </style>
 </head>
 <body>
@@ -111,7 +114,7 @@ td .btn{min-height:35px;padding:8px 11px;font-size:12px}
 <section id="loginBox" class="panel login"><h2>Acesso do administrador</h2><p class="muted">Entre com o e-mail e a palavra-passe da conta autorizada da Audenia.</p>
 <form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Entrar</button></form><div id="loginMsg" class="message"></div></section>
 <section id="dashboard" class="hidden">
-<div class="panel"><div class="topline"><div><h2>Visão geral</h2><span class="muted" id="adminEmail"></span></div><button class="btn secondary" id="refresh">Actualizar dados</button></div><div class="stats"><div class="stat"><b id="countClients">0</b><span>Clientes / empresas</span></div><div class="stat"><b id="countVehicles">0</b><span>Veículos registados</span></div><div class="stat"><b id="countDue">0</b><span>Assinaturas por regularizar</span></div></div></div>
+<div class="panel"><div class="topline"><div><h2>Visão geral</h2><span class="muted" id="adminEmail"></span></div><button class="btn secondary" id="refresh">Actualizar dados</button></div><div class="stats"><div class="stat"><b id="countClients">0</b><span>Clientes / empresas</span></div><div class="stat"><b id="countVehicles">0</b><span>Veículos registados</span></div><div class="stat"><b id="countDue">0</b><span>Assinaturas por regularizar</span></div></div><div class="chartbox"><h3>Estado das assinaturas</h3><p class="muted">Distribuição calculada a partir dos registos carregados.</p><div id="trackingStatusChart" class="barlist"><p class="muted">A carregar dados…</p></div></div></div>
 <div class="panel"><h2>Clientes e veículos</h2><div class="table-wrap"><table><thead><tr><th>Cliente / empresa</th><th>Veículo</th><th>Matrícula</th><th>Contacto</th><th>Plano</th><th>Estado</th><th>Vencimento</th></tr></thead><tbody id="clientsRows"><tr><td colspan="7">A carregar…</td></tr></tbody></table></div></div>
 <div class="panel"><h2>Assinaturas · activar ou restringir acesso</h2><div class="notice">Suspender uma assinatura restringe o acesso à plataforma. Não desliga nem bloqueia fisicamente o GPS instalado no veículo.</div><div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>Plano</th><th>Mensalidade</th><th>Estado</th><th>Acção</th></tr></thead><tbody id="subsRows"></tbody></table></div></div>
 <div class="panel"><h2>Criar conta de cliente</h2><p class="muted">Apenas a administração Audenia pode criar contas. O cliente receberá um convite por e-mail para definir o acesso.</p><form id="newClientForm"><div class="grid2"><div class="field"><label for="clientCompanyName">Nome do cliente / empresa</label><input id="clientCompanyName" type="text" minlength="2" maxlength="120" required placeholder="Nome da empresa"></div><div class="field"><label for="clientEmail">E-mail do cliente</label><input id="clientEmail" type="email" required placeholder="cliente@exemplo.com"></div></div><button class="btn" type="submit">Criar conta e enviar convite</button><div id="clientMsg" class="message"></div></form></div>
@@ -150,7 +153,13 @@ async function loadData(){
  companies=c.data||[];vehicles=v.data||[];plans=p.data||[];subscriptions=s.data||[];
  const due=subscriptions.filter(x=>['pending','expired','suspended'].includes(x.status)|| (x.expires_at&&new Date(x.expires_at)<new Date()&&x.status==='active')).length;
  el('countClients').textContent=companies.length;el('countVehicles').textContent=vehicles.length;el('countDue').textContent=due;
- renderClients();renderSubs();renderPayments(pay.data||[]);fillSelects();msg('globalMsg','Dados actualizados.');
+ renderClients();renderSubs();renderPayments(pay.data||[]);renderTrackingChart();fillSelects();msg('globalMsg','Dados actualizados.');
+}
+function renderTrackingChart(){
+ const states=[['active','Activas'],['pending','Pendentes'],['expired','Vencidas'],['suspended','Suspensas'],['cancelled','Canceladas']];
+ const counts=states.map(([key,label])=>({label,count:subscriptions.filter(x=>x.status===key).length}));
+ const max=Math.max(1,...counts.map(x=>x.count));
+ el('trackingStatusChart').innerHTML=counts.map(x=>'<div class="barrow"><span>'+x.label+'</span><div class="bartrack"><i style="width:'+Math.round(x.count/max*100)+'%"></i></div><b>'+x.count+'</b></div>').join('');
 }
 function renderClients(){
  const rows=[];

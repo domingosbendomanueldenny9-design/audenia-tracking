@@ -65,6 +65,44 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:700px){.wrap{margin:18px auto;padding:0 12px}.stats,.grid2{grid-template-columns:1fr}.panel{padding:16px;border-radius:15px}.topline{align-items:flex-start}.table-wrap{margin:0 -2px}header{padding:15px 14px}}
 @media(prefers-reduced-motion:no-preference){.panel,.stat{transition:border-color .2s,transform .2s}.stat:hover{transform:translateY(-2px);border-color:#3c7881}}
 
+
+/* FASE 2 — HIERARQUIA VISUAL E USO NO TELEMÓVEL */
+.panel h2{display:flex;align-items:center;gap:10px;padding-bottom:12px;border-bottom:1px solid #29445b}
+.panel h2:before{content:"";display:block;width:4px;height:22px;border-radius:8px;background:#20d6c2;flex:0 0 4px}
+.panel.login h2{border:0;padding-bottom:0}
+.panel.login h2:before{display:none}
+.topline{margin-bottom:17px}
+.topline>div{min-width:0}
+#adminEmail{display:inline-block;margin-top:5px;padding:5px 9px;border:1px solid #31566b;border-radius:20px;background:#142e43;color:#b8d8e7;font-size:12px}
+.stats{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:20px}
+.stat{position:relative;overflow:hidden}
+.stat:after{content:"";position:absolute;right:-18px;bottom:-28px;width:90px;height:90px;border:1px solid #20d6c244;border-radius:50%;box-shadow:0 0 0 12px #20d6c20b,0 0 0 25px #20d6c208}
+.stat b{position:relative;z-index:1}
+.stat span{position:relative;z-index:1}
+.field{margin:15px 0}
+.field label{font-size:13px;letter-spacing:.015em}
+.field input,.field select{transition:border-color .15s,box-shadow .15s}
+.field input:focus,.field select:focus{border-color:#20d6c2;box-shadow:0 0 0 3px #20d6c21c;outline:0}
+form .btn{min-width:150px}
+.table-wrap{box-shadow:inset 0 1px #ffffff08}
+th{position:sticky;top:0;z-index:2}
+td{line-height:1.45}
+td .btn{min-height:35px;padding:8px 11px;font-size:12px}
+#globalMsg{padding:8px 2px;min-height:24px}
+#dashboard>.panel:first-child{border-top:3px solid #20d6c2}
+@media(max-width:700px){
+ .stats{grid-template-columns:1fr;gap:10px}
+ .stat{min-height:88px;padding:15px 17px}
+ .stat b{font-size:25px}
+ .panel h2{font-size:17px}
+ .topline{gap:14px}
+ .topline .btn{width:100%}
+ .grid2 .field{margin:9px 0}
+ form .btn{width:100%}
+ th,td{padding:11px 9px}
+}
+@media(min-width:701px) and (max-width:980px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>

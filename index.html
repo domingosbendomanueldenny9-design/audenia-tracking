@@ -159,6 +159,13 @@ small{color:var(--muted)}footer{text-align:center;background:#06111b;color:#b7c8
 <section class="card hidden" id="platformControlSection">
 <h2>Centro de controlo administrativo</h2>
 <p class="muted">Visão consolidada de contas, mensalidades expiradas, pagamentos pendentes e contas sem empresa associada. Consulta apenas; nenhuma conta ou pagamento é alterado automaticamente.</p>
+<div class="card" id="platformNotificationsPanel">
+ <div class="actions" style="justify-content:space-between;align-items:center"><h2 style="margin:0">🔔 Centro de notificações</h2><span class="status" id="platformNotificationCount">A carregar...</span></div>
+ <p class="muted">Alertas reais de mensalidades, pagamentos, avarias e reparações. Os vencimentos são verificados diariamente às 07h00 (hora de Angola).</p>
+ <div class="actions"><button type="button" id="platformNotificationsRefresh" class="secondary">Actualizar notificações</button><button type="button" id="platformNotificationsReadAll" class="secondary">Marcar todas como lidas</button></div>
+ <div id="platformNotificationsMessage" class="status" role="status">A carregar notificações...</div>
+ <div id="platformNotificationsList" aria-live="polite"></div>
+</div>
 <div id="platformControlMessage" class="status hidden" role="status"></div>
 <div class="actions"><button type="button" id="platformControlRefresh">Actualizar controlo</button><span id="platformControlUpdated" class="muted"></span></div>
 <div class="grid">
@@ -269,7 +276,7 @@ async function refresh(){
  if(!session){currentCompanyId=null;return;}
  const {data:adminRow}=await supabase.from('platform_admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
  hide('adminCard',!adminRow);hide('gpsAdminCard',!adminRow);hide('companyManagementSection',!adminRow);hide('clientManagementSection',!adminRow);hide('platformControlSection',!adminRow);hide('gpsMaintenanceSection',!adminRow);
- if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}if(adminRow){await loadClientManagement();}if(adminRow){await loadPlatformControl();}
+ if(adminRow)await loadGpsAdminOptions();if(adminRow){await loadGpsMaintenance();}if(adminRow){await loadCompanyManagement();}if(adminRow){await loadClientManagement();}if(adminRow){await loadPlatformControl();await loadPlatformNotifications();}
  hide('billingSection',!adminRow);hide('billingNav',!adminRow);if(adminRow)await loadBilling();
  $('userEmail').textContent=session.user.email||'Conta autenticada';
  const {data:members,error:mErr}=await supabase.from('company_memberships').select('company_id,role').eq('user_id',session.user.id);
@@ -712,7 +719,46 @@ async function loadPlatformControl(){
  msg.textContent='Dados actualizados. Esta área é apenas de consulta; pagamentos e contas não foram alterados.';
  msg.className='status ok';$('platformControlUpdated').textContent='Actualizado: '+new Date().toLocaleString('pt-AO');
 }
+
 $('platformControlRefresh').addEventListener('click',loadPlatformControl);
+
+const notificationLabels={subscription_due:'Mensalidade próxima',subscription_expired:'Mensalidade expirada',payment_submitted:'Pagamento submetido',gps_fault:'Avaria GPS',repair_completed:'Reparação concluída'};
+let platformNotificationItems=[];
+async function loadPlatformNotifications(){
+ const msg=$('platformNotificationsMessage'),list=$('platformNotificationsList');
+ msg.textContent='A consultar notificações...';list.replaceChildren();
+ const {data,error}=await supabase.from('platform_notifications').select('id,notification_type,title,message,entity_type,entity_id,company_id,metadata,created_at,read_at').order('created_at',{ascending:false}).limit(100);
+ if(error){msg.textContent='Não foi possível carregar notificações: '+error.message;$('platformNotificationCount').textContent='Indisponível';return;}
+ platformNotificationItems=data||[];
+ const unread=platformNotificationItems.filter(x=>!x.read_at).length;
+ $('platformNotificationCount').textContent=unread+' por ler · '+platformNotificationItems.length+' recentes';
+ msg.textContent=platformNotificationItems.length?'Últimas '+platformNotificationItems.length+' notificações.':'Ainda não existem notificações. Os alertas surgirão quando ocorrerem eventos reais.';
+ platformNotificationItems.forEach(item=>{
+  const card=document.createElement('article');card.className='card';card.style.margin='12px 0';card.style.borderLeft=item.read_at?'4px solid #dce7ec':'4px solid #19c6bd';
+  const head=document.createElement('div');head.className='actions';head.style.justifyContent='space-between';
+  const title=document.createElement('strong');title.textContent=item.title||notificationLabels[item.notification_type]||'Notificação';
+  const type=document.createElement('small');type.textContent=notificationLabels[item.notification_type]||item.notification_type;
+  head.append(title,type);
+  const body=document.createElement('p');body.textContent=item.message||'';
+  const date=document.createElement('small');date.textContent=item.created_at?new Date(item.created_at).toLocaleString('pt-AO'):'Data indisponível';
+  card.append(head,body,date);
+  if(!item.read_at){const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Marcar como lida';btn.addEventListener('click',()=>markPlatformNotificationRead(item.id));card.appendChild(btn);}
+  list.appendChild(card);
+ });
+}
+async function markPlatformNotificationRead(id){
+ const {error}=await supabase.from('platform_notifications').update({read_at:new Date().toISOString()}).eq('id',id).is('read_at',null);
+ if(error){$('platformNotificationsMessage').textContent='Não foi possível actualizar a notificação: '+error.message;return;}
+ await loadPlatformNotifications();
+}
+async function markAllPlatformNotificationsRead(){
+ const {error}=await supabase.from('platform_notifications').update({read_at:new Date().toISOString()}).is('read_at',null);
+ if(error){$('platformNotificationsMessage').textContent='Não foi possível actualizar notificações: '+error.message;return;}
+ await loadPlatformNotifications();
+}
+$('platformNotificationsRefresh').addEventListener('click',loadPlatformNotifications);
+$('platformNotificationsReadAll').addEventListener('click',markAllPlatformNotificationsRead);
+
 
 let clientManagementItems=[];
 function clientMgmtMessage(t,error=false){const e=$('clientManagementMessage');e.textContent=t;e.className='status '+(error?'error':'ok');}

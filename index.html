@@ -1180,6 +1180,53 @@ th{position:sticky;top:0;z-index:1}
 @media(max-width:650px){.at-gps-profile-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.at-gps-profile-overview-item{padding:10px}}
 @media(max-width:360px){.at-gps-profile-overview{grid-template-columns:1fr}}
 </style>
+<style id="audenia-tracking-maintenance-polish-2026">
+/* Manutenção GPS: hierarquia visual, leitura dos custos e adaptação móvel. Apenas CSS. */
+#gpsMaintenanceSection h2{line-height:1.25}
+#gpsMaintenanceSection>h3{display:flex;align-items:center;gap:9px;margin:25px 0 12px;padding:11px 14px;border:1px solid #2b566d;border-left:4px solid #16c7c0;border-radius:10px;background:linear-gradient(100deg,#12334a,#10283d);color:#e9fbff;font-size:1rem;letter-spacing:.01em}
+#gpsMaintenanceSection>h3::before{content:"";display:block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#16c7c0;box-shadow:0 0 0 4px #16c7c01c}
+#gpsMaintenanceSection #gpsMaintenanceCreateForm,
+#gpsMaintenanceSection #maintenanceInterventionForm,
+#gpsMaintenanceSection #maintenanceUpdateForm{align-items:start;gap:15px;padding:clamp(14px,2vw,20px);background:linear-gradient(145deg,#0b1c2d,#10283b);box-shadow:inset 0 1px 0 #ffffff08}
+#gpsMaintenanceSection form>div{min-width:0}
+#gpsMaintenanceSection form label{font-size:.82rem;line-height:1.45;color:#e0edf5}
+#gpsMaintenanceSection form input,
+#gpsMaintenanceSection form select,
+#gpsMaintenanceSection form textarea{box-shadow:0 2px 7px #02091412;font-size:16px}
+#gpsMaintenanceSection form textarea{min-height:96px;resize:vertical}
+#gpsMaintenanceSection form button{min-height:48px;padding:11px 18px;letter-spacing:.01em}
+#gpsMaintenanceSection #maintenanceCreateBtn,
+#gpsMaintenanceSection #maintenanceInterventionForm button,
+#gpsMaintenanceSection #maintenanceUpdateForm button{max-width:100%}
+#gpsMaintenanceSection .grid>.card{min-width:0}
+#gpsMaintenanceSection .grid>.card strong{color:#c1d7e4;font-size:.78rem;letter-spacing:.025em}
+#gpsMaintenanceSection .grid>.card h2{font-variant-numeric:tabular-nums}
+#gpsMaintenanceSection #maintenanceReportRows td{font-size:.84rem;color:#e7f2f8!important}
+#gpsMaintenanceSection #maintenanceReportRows td:nth-child(1),
+#gpsMaintenanceSection #maintenanceReportRows td:nth-child(2){font-weight:700;color:#f4fbff!important}
+#gpsMaintenanceSection #maintenanceReportRows td:nth-child(6){font-weight:850;color:#a8f1df!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+#gpsMaintenanceSection #maintenanceReportRows td:nth-child(5){font-weight:750}
+#gpsMaintenanceSection .table-wrap{background:#091a29;box-shadow:inset 0 1px 0 #ffffff08}
+#gpsMaintenanceSection .table-wrap table{width:100%}
+#gpsMaintenanceSection .table-wrap td{line-height:1.55}
+#gpsMaintenanceSection .status{padding:12px 14px;border-radius:11px;line-height:1.5;font-weight:750}
+@media(max-width:760px){
+ #gpsMaintenanceSection>h3{margin-top:21px}
+ #gpsMaintenanceSection #gpsMaintenanceCreateForm,
+ #gpsMaintenanceSection #maintenanceInterventionForm,
+ #gpsMaintenanceSection #maintenanceUpdateForm{gap:12px}
+ #gpsMaintenanceSection form>div[style*="grid-column"]{grid-column:1!important}
+ #gpsMaintenanceSection .table-wrap{max-height:420px}
+ #gpsMaintenanceSection .table-wrap table{min-width:760px}
+ #gpsMaintenanceSection #maintenanceReportRows td{padding:11px 9px;font-size:.82rem}
+}
+@media(max-width:390px){
+ #gpsMaintenanceSection>h3{padding:10px 11px;font-size:.94rem}
+ #gpsMaintenanceSection #gpsMaintenanceCreateForm,
+ #gpsMaintenanceSection #maintenanceInterventionForm,
+ #gpsMaintenanceSection #maintenanceUpdateForm{padding:11px}
+}
+</style>
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

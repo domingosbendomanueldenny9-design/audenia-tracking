@@ -1125,7 +1125,17 @@ th{position:sticky;top:0;z-index:1}
 .at-gps-profile-records button{width:100%;min-height:42px;margin-top:5px}
 @media(max-width:650px){.at-gps-profile-links{grid-template-columns:1fr}}
 </style>
-</head>
+<style id="audenia-tracking-inventory-status-2026">
+.at-gps-inventory-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:14px 0 16px}
+.at-gps-inventory-stat{min-width:0;padding:13px;border:1px solid #31536a;border-radius:12px;background:linear-gradient(145deg,#17364e,#10283d);box-shadow:0 8px 20px #02091425}
+.at-gps-inventory-stat span{display:block;color:#b5cbd9;font-size:.72rem;font-weight:750;line-height:1.4}
+.at-gps-inventory-stat strong{display:block;margin-top:7px;color:#f4fbff;font-size:1.55rem;line-height:1.1;font-variant-numeric:tabular-nums}
+.at-gps-inventory-stat.is-available{border-top:3px solid #2dd4a4}.at-gps-inventory-stat.is-installed{border-top:3px solid #38bdf8}.at-gps-inventory-stat.is-maintenance{border-top:3px solid #fbbf24}.at-gps-inventory-stat.is-faulty{border-top:3px solid #fb7185}
+.at-gps-state-badge{display:inline-flex;align-items:center;justify-content:center;max-width:100%;padding:6px 9px;border:1px solid transparent;border-radius:999px;font-size:.74rem;font-weight:850;line-height:1.25;white-space:normal;text-align:center}
+.at-gps-state-available{background:#123d36;color:#9cf5d5;border-color:#237c66}.at-gps-state-installed{background:#12364c;color:#a9e5ff;border-color:#287aa2}.at-gps-state-maintenance{background:#493719;color:#ffe2a0;border-color:#9c7025}.at-gps-state-faulty{background:#4b2530;color:#ffc0cb;border-color:#a64b60}.at-gps-state-deactivated{background:#303b49;color:#d1dbe5;border-color:#64748b}
+@media(max-width:760px){.at-gps-inventory-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.at-gps-inventory-stat:first-child{grid-column:1/-1}}
+@media(max-width:390px){.at-gps-inventory-stat{padding:11px}.at-gps-inventory-stat strong{font-size:1.35rem}.at-gps-inventory-stat span{font-size:.68rem}}
+</style></head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
 <main>
@@ -1153,6 +1163,13 @@ th{position:sticky;top:0;z-index:1}
 <p class="muted">Consulta exclusiva da administração. Os IMEI são apresentados parcialmente ocultos. Nenhum equipamento ou histórico será alterado nesta área.</p>
 <div class="actions"><button type="button" class="secondary" id="gpsInventoryRefresh">Actualizar inventário</button><span id="gpsInventoryCount" class="muted">A carregar...</span></div>
 <div id="gpsInventoryMessage" class="status hidden" role="status"></div>
+<div id="gpsInventoryStatusSummary" class="at-gps-inventory-summary" aria-live="polite">
+ <div class="at-gps-inventory-stat"><span>Total de equipamentos</span><strong id="gpsInventoryTotal">—</strong></div>
+ <div class="at-gps-inventory-stat is-available"><span>Disponíveis</span><strong id="gpsInventoryAvailable">—</strong></div>
+ <div class="at-gps-inventory-stat is-installed"><span>Instalados</span><strong id="gpsInventoryInstalled">—</strong></div>
+ <div class="at-gps-inventory-stat is-maintenance"><span>Em manutenção</span><strong id="gpsInventoryMaintenance">—</strong></div>
+ <div class="at-gps-inventory-stat is-faulty"><span>Avariados</span><strong id="gpsInventoryFaulty">—</strong></div>
+</div>
 <div class="table-wrap"><table><thead><tr><th>Empresa</th><th>Veículo</th><th>IMEI</th><th>Modelo / protocolo</th><th>Estado</th><th>Último sinal</th><th>Registado</th><th>Gestão</th></tr></thead><tbody id="gpsInventoryRows"><tr><td colspan="8">A carregar inventário...</td></tr></tbody></table></div>
 <div id="gpsDeviceProfilePanel" class="card hidden" aria-live="polite">
  <div class="at-gps-profile-head"><div><div class="at-gps-profile-kicker">FICHA DO EQUIPAMENTO</div><h3 id="gpsDeviceProfileTitle">Detalhes do GPS</h3><p id="gpsDeviceProfileSubtitle" class="muted"></p></div><button type="button" class="secondary" id="gpsDeviceProfileClose">Fechar ficha</button></div>
@@ -1821,14 +1838,26 @@ async function loadGpsInventory(){
  }
  const devices=data?.devices||[];
  gpsInstallationHistory=data?.history||[];
+ const inventoryStates={available:0,installed:0,maintenance:0,faulty:0};
+ devices.forEach(d=>{const state=d.status||(!d.is_active?'deactivated':!d.last_seen_at?'available':'installed');if(Object.prototype.hasOwnProperty.call(inventoryStates,state))inventoryStates[state]++;});
+ $('gpsInventoryTotal').textContent=String(devices.length);
+ $('gpsInventoryAvailable').textContent=String(inventoryStates.available);
+ $('gpsInventoryInstalled').textContent=String(inventoryStates.installed);
+ $('gpsInventoryMaintenance').textContent=String(inventoryStates.maintenance);
+ $('gpsInventoryFaulty').textContent=String(inventoryStates.faulty);
  count.textContent=String(devices.length)+' equipamento(s)';
  if(!devices.length){const tr=document.createElement('tr'),td=document.createElement('td');td.colSpan=8;td.textContent='Ainda não existem equipamentos GPS registados.';tr.appendChild(td);body.appendChild(tr);}
  else{
   devices.forEach(d=>{
    const tr=document.createElement('tr');
    const state=gpsStatusLabels[d.status]||(!d.is_active?'Desactivado':!d.last_seen_at?'A aguardar primeiro sinal':'Sem comunicação / activo');
-   const values=[d.company_name,d.vehicle_label,d.imei_suffix?'••••••••••'+d.imei_suffix:'—',[d.model,d.protocol].filter(Boolean).join(' · ')||'—',state,dateLabel(d.last_seen_at),dateLabel(d.created_at)];
+   const values=[d.company_name,d.vehicle_label,d.imei_suffix?'••••••••••'+d.imei_suffix:'—',[d.model,d.protocol].filter(Boolean).join(' · ')||'—'];
    values.forEach(v=>cell(tr,v));
+   const stateCell=document.createElement('td'),stateBadge=document.createElement('span');
+   const normalized=d.status||(!d.is_active?'deactivated':!d.last_seen_at?'available':'installed');
+   stateBadge.className='at-gps-state-badge at-gps-state-'+normalized;stateBadge.textContent=state;
+   stateCell.appendChild(stateBadge);tr.appendChild(stateCell);
+   [dateLabel(d.last_seen_at),dateLabel(d.created_at)].forEach(v=>cell(tr,v));
    const action=document.createElement('td');const profileBtn=document.createElement('button');profileBtn.type='button';profileBtn.className='secondary at-gps-profile-button';profileBtn.textContent='Ver ficha';profileBtn.addEventListener('click',()=>openGpsDeviceProfile(d));action.appendChild(profileBtn);const btn=document.createElement('button');btn.type='button';btn.className='secondary';btn.textContent='Gerir estado';btn.addEventListener('click',()=>openGpsDeviceStatus(d));action.appendChild(btn);tr.appendChild(action);
    body.appendChild(tr);
   });

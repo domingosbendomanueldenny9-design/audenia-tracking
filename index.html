@@ -1348,6 +1348,64 @@ th{position:sticky;top:0;z-index:1}
 }
 </style>
 
+
+<style id="audenia-tracking-maintenance-workspace-2026">
+/* Organização visual da manutenção GPS — sem alterações aos formulários ou operações */
+#gpsMaintenanceSection{padding:clamp(15px,2.4vw,24px)!important}
+#gpsMaintenanceSection>h2{margin-top:4px}
+#gpsMaintenanceSection>h3{display:flex;align-items:center;gap:9px;margin:24px 0 11px;padding:0 0 9px;border-bottom:1px solid #31536a;color:#eaf8fc;font-size:1.02rem;font-weight:850;letter-spacing:-.01em}
+#gpsMaintenanceSection>h3:before{content:"";width:5px;height:19px;flex:0 0 5px;border-radius:5px;background:#19c6bd}
+#gpsMaintenanceSection>p{color:#b8ccda;line-height:1.65}
+#gpsMaintenanceCreateForm,#maintenanceInterventionForm,#maintenanceUpdateForm{
+ gap:13px;padding:17px;border:1px solid #34556d;border-radius:15px;
+ background:linear-gradient(145deg,#102a40,#0a1b2b);box-shadow:0 9px 22px #02091424
+}
+#gpsMaintenanceCreateForm>div,#maintenanceInterventionForm>div,#maintenanceUpdateForm>div{min-width:0}
+#gpsMaintenanceSection form label{display:block;margin:0 0 7px;color:#d8eaf3;font-size:.78rem;font-weight:800;line-height:1.4}
+#gpsMaintenanceSection form input,#gpsMaintenanceSection form select,#gpsMaintenanceSection form textarea{
+ width:100%;max-width:100%;min-height:46px;padding:11px 12px;border:1px solid #9db8c8!important;
+ border-radius:10px!important;background:#f6fbff!important;color:#142d3c!important;
+ font:inherit;font-size:.9rem;box-sizing:border-box
+}
+#gpsMaintenanceSection form textarea{min-height:98px;resize:vertical;line-height:1.5}
+#gpsMaintenanceSection form input:focus,#gpsMaintenanceSection form select:focus,#gpsMaintenanceSection form textarea:focus{
+ outline:3px solid #19c6bd55;outline-offset:1px;border-color:#19bdb4!important
+}
+#gpsMaintenanceSection form button{min-width:180px;min-height:46px;padding:10px 16px;border-radius:10px;font-weight:850}
+#gpsMaintenanceSection form button[type=submit]{background:linear-gradient(110deg,#087f91,#16b9b0);color:#fff;box-shadow:0 7px 17px #02091435}
+#gpsMaintenanceSection .actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:15px 0}
+#gpsMaintenanceSection #gpsMaintenanceCount{color:#bfe8e8;font-size:.82rem;font-weight:800}
+#gpsMaintenanceSection .table-wrap{margin:12px 0 18px;border:1px solid #34556d;border-radius:13px;background:#091b2a;box-shadow:0 8px 20px #02091422}
+#gpsMaintenanceSection table{width:100%;border-collapse:separate;border-spacing:0;min-width:780px}
+#gpsMaintenanceSection thead th{padding:12px 11px;background:#1a4058!important;color:#e5f6fb!important;font-size:.72rem;font-weight:850;letter-spacing:.045em;text-transform:uppercase;white-space:nowrap}
+#gpsMaintenanceSection tbody td{padding:12px 11px;color:#dceaf4;font-size:.82rem;line-height:1.5;border-bottom:1px solid #29465b;vertical-align:middle;overflow-wrap:anywhere}
+#gpsMaintenanceSection tbody tr:nth-child(even){background:#10283b}
+#gpsMaintenanceSection tbody tr:hover{background:#173a50}
+#gpsMaintenanceSection #gpsMaintenanceHistoryPanel{padding:17px!important;border:1px solid #357083!important;border-radius:14px!important;background:linear-gradient(145deg,#142f44,#0b1d2d)!important}
+#gpsMaintenanceSection #gpsMaintenanceHistoryPanel h3{margin-top:0;color:#f1fbff}
+#gpsMaintenanceSection #gpsMaintenanceHistoryTotal{color:#8fe8dc;font-weight:850}
+#gpsMaintenanceSection #gpsMaintenanceMessage{margin:12px 0;padding:11px 13px;border-radius:10px;line-height:1.5}
+@media(max-width:760px){
+ #gpsMaintenanceSection{padding:14px!important}
+ #gpsMaintenanceCreateForm,#maintenanceInterventionForm,#maintenanceUpdateForm{grid-template-columns:1fr;padding:13px;gap:11px}
+ #gpsMaintenanceCreateForm>div[style*="grid-column"],#maintenanceInterventionForm>div[style*="grid-column"],#maintenanceUpdateForm>div[style*="grid-column"]{grid-column:1!important}
+ #gpsMaintenanceSection form button{width:100%}
+ #gpsMaintenanceSection .actions{align-items:stretch}
+ #gpsMaintenanceSection .actions button{flex:1 1 100%}
+ #gpsMaintenanceSection .table-wrap{max-height:460px;overflow:auto}
+ #gpsMaintenanceSection tbody td{padding:10px;font-size:.79rem}
+}
+@media(max-width:390px){
+ #gpsMaintenanceSection{padding:12px!important}
+ #gpsMaintenanceCreateForm,#maintenanceInterventionForm,#maintenanceUpdateForm{padding:11px}
+ #gpsMaintenanceSection>h3{font-size:.94rem}
+ #gpsMaintenanceSection form input,#gpsMaintenanceSection form select,#gpsMaintenanceSection form textarea{font-size:16px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gpsMaintenanceSection tbody tr{transition:none}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

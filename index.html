@@ -119,6 +119,19 @@ th{position:sticky;top:0;z-index:1}
 @media(max-width:760px){.at-metric-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.at-metric{padding:9px 7px}.at-metric strong{font-size:20px}.at-metric span{font-size:9px}}
 @media(max-width:390px){.at-metric-grid{grid-template-columns:1fr 1fr}}
 </style>
+<style id="audenia-tracking-status-chart">
+.at-status-chart{background:linear-gradient(145deg,#122c43,#0d2033)!important}
+.at-status-chart h3{font-size:14px;margin:7px 0 14px;color:#edf7ff}
+.at-chart-row{display:grid;grid-template-columns:minmax(0,1fr) 28px;gap:8px;align-items:center;margin:11px 0}
+.at-chart-label{display:flex;justify-content:space-between;gap:8px;color:#a9bfd0;font-size:10px;margin-bottom:5px}
+.at-chart-track{height:7px;border-radius:10px;background:#071725;overflow:hidden;border:1px solid #29445d}
+.at-chart-fill{height:100%;width:0;border-radius:10px;background:linear-gradient(90deg,#168bb7,#27d7c5);transition:width .35s ease}
+.at-chart-row:nth-child(2) .at-chart-fill{background:linear-gradient(90deg,#bd8b3b,#f0c36e)}
+.at-chart-row:nth-child(3) .at-chart-fill{background:linear-gradient(90deg,#526d8a,#9ab0c4)}
+.at-chart-value{font-size:12px;color:#eaf6ff;text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+.at-chart-empty,.at-chart-foot{font-size:10px!important;color:#819db2!important;line-height:1.5}
+.at-chart-foot{margin:12px 0 0!important}
+</style>
 </head>
 <body>
 <header><div class="brand">AUDENIA <span>TRACKING</span></div><nav><a href="#inicio">Início</a><a href="#recursos">Funcionalidades</a><a href="#conta">A minha conta</a><a href="#frota" id="fleetNav" class="hidden">Veículos</a><a href="#mensalidades" id="billingNav" class="hidden">Mensalidades</a></nav></header>
@@ -367,7 +380,7 @@ th{position:sticky;top:0;z-index:1}
 <div class="at-metric"><span>Posições no mapa</span><strong id="atMetricPositions">—</strong></div>
 <div class="at-metric"><span>Com sinal recente</span><strong id="atMetricOnline">—</strong></div>
 </div><p class="at-metric-foot" id="atMetricUpdated">Aguardando consulta dos dados.</p>
-</section><section class="at-insight-card"><div class="at-insight-head"><span>⌁</span><small>PLANEAMENTO</small></div><h3>Rotas e percursos</h3><p>Os percursos serão apresentados quando houver posições GPS reais e histórico de deslocação.</p><div class="at-insight-state">A aguardar dados de percurso</div></section>
+</section><section class="at-insight-card at-status-chart"><div class="at-insight-head"><span>▥</span><small>DESEMPENHO DA FROTA</small></div><h3>Estado de comunicação</h3><div id="atFleetStatusChart"><p class="at-chart-empty">A aguardar dados dos veículos.</p></div><p class="at-chart-foot">Distribuição calculada a partir do estado GPS de cada veículo registado.</p></section><section class="at-insight-card"><div class="at-insight-head"><span>⌁</span><small>PLANEAMENTO</small></div><h3>Rotas e percursos</h3><p>Os percursos serão apresentados quando houver posições GPS reais e histórico de deslocação.</p><div class="at-insight-state">A aguardar dados de percurso</div></section>
 <section class="at-insight-card"><div class="at-insight-head"><span>◉</span><small>ACTIVIDADE</small></div><h3>Estado dos veículos</h3><p>O estado de comunicação depende do último sinal recebido pelo servidor.</p><div class="at-insight-state">Sem indicadores fictícios</div></section>
 <section class="at-insight-card"><div class="at-insight-head"><span>⚙</span><small>ASSISTÊNCIA</small></div><h3>Manutenção GPS</h3><p>Os registos de avarias e reparações são geridos pela administração Audenia.</p><div class="at-insight-state">Gestão administrativa</div></section>
 <section class="at-insight-card at-help-card"><h3>Precisa de apoio?</h3><p>Contacte a equipa Audenia para assistência à sua frota e aos equipamentos GPS.</p></section></aside></div></div></section>
@@ -388,14 +401,28 @@ const $=id=>document.getElementById(id);
 function message(text,type='ok'){const el=$('message');el.textContent=text;el.className='status '+type;}
 function hide(id,yes=true){$(id).classList.toggle('hidden',yes);}
 function updateFleetDashboardMetrics(){
- const rows=[...$('vehicleRows').querySelectorAll('tr')];
- const count=rows.filter(row=>row.querySelectorAll('td').length>0).length;
- const online=rows.filter(row=>/Online\s*·/.test(row.cells?.[3]?.textContent||'')).length;
+ const rows=[...$('vehicleRows').querySelectorAll('tr')].filter(row=>row.querySelectorAll('td').length>0);
+ const count=rows.length;
+ const statuses=rows.map(row=>(row.cells?.[3]?.textContent||'').trim());
+ const online=statuses.filter(value=>/^Online\s*·/.test(value)).length;
+ const stale=statuses.filter(value=>/^Sem comunicação recente/.test(value)).length;
+ const other=Math.max(0,count-online-stale);
  const positions=gpsMarkers&&typeof gpsMarkers.getLayers==='function'?gpsMarkers.getLayers().length:0;
  $('atMetricVehicles').textContent=String(count);
  $('atMetricPositions').textContent=String(positions);
  $('atMetricOnline').textContent=String(online);
  $('atMetricUpdated').textContent='Actualizado às '+new Intl.DateTimeFormat('pt-PT',{timeZone:'Africa/Luanda',hour:'2-digit',minute:'2-digit'}).format(new Date())+' · dados consultados no sistema';
+ const chart=$('atFleetStatusChart');
+ if(chart){
+  chart.replaceChildren();
+  if(!count){const empty=document.createElement('p');empty.className='at-chart-empty';empty.textContent='Ainda não existem veículos registados para calcular a distribuição.';chart.appendChild(empty);}
+  else [['Online',online],['Sem comunicação recente',stale],['Outros estados',other]].forEach(([label,value])=>{
+   const row=document.createElement('div');row.className='at-chart-row';
+   const main=document.createElement('div');const caption=document.createElement('div');caption.className='at-chart-label';caption.textContent=label;
+   const track=document.createElement('div');track.className='at-chart-track';const fill=document.createElement('div');fill.className='at-chart-fill';fill.style.width=(value/count*100)+'%';track.appendChild(fill);main.append(caption,track);
+   const number=document.createElement('strong');number.className='at-chart-value';number.textContent=String(value);row.append(main,number);chart.appendChild(row);
+  });
+ }
 }
 async function refresh(){
  const {data:{session}}=await supabase.auth.getSession();

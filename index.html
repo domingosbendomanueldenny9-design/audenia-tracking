@@ -1008,6 +1008,45 @@ th{position:sticky;top:0;z-index:1}
 @media(prefers-reduced-motion:reduce){#gpsInventoryRows tr,#gpsHistoryRows tr,#maintenanceReportRows tr{transition:none}}
 </style>
 
+
+<style id="audenia-tracking-equipment-history-polish-2026">
+/* Legibilidade do inventário GPS e do histórico; apenas apresentação visual. */
+#gpsAdminCard>h2,#gpsAdminCard>h2+ p{max-width:850px}
+#gpsAdminCard>h2:not(:first-child){padding-top:3px}
+#gpsAdminCard .table-wrap{background:#091b2b;border-color:#31536a!important;box-shadow:inset 0 1px 0 #ffffff08}
+#gpsAdminCard table{width:100%;border-spacing:0 3px}
+#gpsAdminCard thead th{background:#1b4059!important;color:#dff7fa!important;border-bottom:1px solid #367083;letter-spacing:.055em}
+#gpsInventoryRows td,#gpsHistoryRows td{font-size:.84rem;color:#e2edf5!important}
+#gpsInventoryRows td:first-child,#gpsHistoryRows td:first-child{font-weight:800;color:#f4fbff!important}
+#gpsInventoryRows td:nth-child(2),#gpsHistoryRows td:nth-child(2){font-weight:700;color:#c8f4ef!important}
+#gpsInventoryRows td small,#gpsHistoryRows td small{display:inline-block;color:#a9c2d2;font-size:.76rem;line-height:1.5}
+#gpsInventoryRows td strong,#gpsHistoryRows td strong{color:#f5fbff;font-weight:800}
+#gpsInventoryRows tr,#gpsHistoryRows tr{background:#10283b}
+#gpsInventoryRows tr:nth-child(even),#gpsHistoryRows tr:nth-child(even){background:#132e43}
+#gpsInventoryRows tr:hover,#gpsHistoryRows tr:hover{background:#1a4055!important}
+#gpsDeviceStatusPanel{border-radius:15px!important;box-shadow:0 12px 28px #02091445}
+#gpsDeviceStatusPanel label{display:block;margin:12px 0 6px;color:#d7eaf2;font-weight:750}
+#gpsDeviceStatusPanel select,#gpsDeviceStatusPanel textarea{width:100%;background:#f7fbfd;color:#152d3c;border:1px solid #9ab7c7;border-radius:10px;padding:11px;min-height:44px}
+#gpsDeviceStatusPanel textarea{min-height:92px;resize:vertical}
+#gpsInventoryMessage,#gpsDeviceStatusMessage{font-weight:700;line-height:1.5}
+#gpsHistoryCount,#gpsInventoryCount{font-size:.8rem;letter-spacing:.01em}
+#gpsAdminCard .divider{height:1px;background:linear-gradient(90deg,transparent,#367083,transparent);border:0}
+@media(max-width:760px){
+ #gpsAdminCard .table-wrap{max-height:460px;border-radius:11px}
+ #gpsAdminCard th{font-size:.7rem!important;padding:11px 9px!important}
+ #gpsInventoryRows td,#gpsHistoryRows td{font-size:.8rem;padding:11px 9px}
+ #gpsDeviceStatusPanel{padding:14px!important}
+}
+@media(max-width:390px){
+ #gpsAdminCard{padding:13px!important}
+ #gpsInventoryCount,#gpsHistoryCount{white-space:normal;line-height:1.35}
+ #gpsAdminCard .table-wrap{max-height:400px}
+}
+@media(prefers-reduced-motion:reduce){
+ #gpsInventoryRows tr,#gpsHistoryRows tr{transition:none!important}
+}
+</style>
+
 </head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>

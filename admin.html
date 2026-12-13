@@ -29,7 +29,7 @@ tbody tr:nth-child(even){background:#f8fbfe}
 .admin-side-nav a{min-height:40px;display:flex;align-items:center}
 @media(max-width:760px){.wrap{padding:0 12px}.panel{padding:15px;border-radius:13px}.admin-side-nav{scrollbar-width:thin}.admin-side-nav a{min-height:39px}.topline{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
-</style>
+\n.admin-header-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.admin-header-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}@media(max-width:560px){.admin-header-actions{width:100%}.admin-header-actions .btn{flex:1}}\n</style>
 
 <!-- AUDENIA_VISUAL_REFRESH_2026 -->
 <style>
@@ -204,7 +204,7 @@ body{overflow-x:hidden}
 </style>
 </head>
 <body>
-<header><div><h1>Audenia Tracking · Administração</h1><p>Gestão de clientes, veículos, assinaturas e pagamentos</p></div><button id="logout" class="btn secondary hidden">Terminar sessão</button></header>
+<header><div><h1>Audenia Tracking · Administração</h1><p>Gestão de clientes, veículos, assinaturas e pagamentos</p></div><div class="admin-header-actions"><a class="btn secondary" href="https://domingosbendomanueldenny9-design.github.io/audenia-tracking/">Voltar ao site público</a><button id="logout" class="btn secondary hidden">Terminar sessão</button></div></header>
 <main class="wrap">
 <section id="loginBox" class="panel login"><h2>Acesso do administrador</h2><p class="muted">Entre com o e-mail e a palavra-passe da conta autorizada da Audenia.</p>
 <form id="loginForm"><div class="field"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" required></div><div class="field"><label for="password">Palavra-passe</label><input id="password" type="password" autocomplete="current-password" required></div><button class="btn" type="submit">Entrar</button></form><div id="loginMsg" class="message"></div></section>

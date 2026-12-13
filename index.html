@@ -1689,7 +1689,52 @@ th{position:sticky;top:0;z-index:1}
  #billingSection .table-wrap{max-height:380px}
 }
 </style>
-\n</head>
+\n
+<style id="audenia-tracking-control-center-2026">
+/* Centro de controlo administrativo: acabamento visual sem alterar operações */
+#platformControlSection{isolation:isolate}
+#platformControlSection>h2{font-size:clamp(1.35rem,2.4vw,1.8rem);margin-bottom:8px}
+#platformControlSection>p.muted{max-width:900px;font-size:.94rem;line-height:1.7;color:#c3d6e4!important}
+#platformNotificationsPanel{margin:20px 0 22px!important;padding:clamp(15px,2vw,22px)!important;border:1px solid #356078!important;background:linear-gradient(145deg,#142f47,#10243a)!important}
+#platformNotificationsPanel h2{font-size:clamp(1.08rem,2vw,1.35rem);color:#f4fbff!important}
+#platformNotificationsPanel .status,#platformControlSection>#platformControlMessage{display:block;line-height:1.55;overflow-wrap:anywhere}
+#platformControlSection>.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0}
+#platformControlSection>.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:16px 0 26px}
+#platformControlSection>.grid>.card{min-width:0;padding:18px!important;position:relative;overflow:hidden}
+#platformControlSection>.grid>.card strong{display:block;color:#bfd6e5!important;font-size:.82rem;line-height:1.5;letter-spacing:.025em}
+#platformControlSection>.grid>.card h2{font-size:clamp(1.65rem,3vw,2.15rem);font-weight:850;margin:10px 0 0;color:#fff!important;font-variant-numeric:tabular-nums}
+#platformControlSection>h3{margin:26px 0 11px;padding-left:11px;border-left:3px solid #25c9c4;font-size:1.02rem;line-height:1.45;color:#f1f8fd!important}
+#platformControlSection>.table-wrap{margin:0 0 20px;max-width:100%;overscroll-behavior-x:contain;background:#0d2032}
+#platformControlSection table{min-width:680px;width:100%;border-collapse:separate;border-spacing:0}
+#platformControlSection th{position:sticky;top:0;z-index:1;white-space:nowrap;padding:12px 13px;font-size:.78rem;letter-spacing:.025em}
+#platformControlSection td{padding:12px 13px;font-size:.86rem;line-height:1.5;vertical-align:middle;overflow-wrap:anywhere}
+#platformControlSection tbody tr:nth-child(even){background:#ffffff08}
+#platformControlSection tbody tr:hover{background:#20c6c018}
+#platformControlSection button{min-height:44px;padding:10px 15px;font-weight:750}
+#platformControlSection button:focus-visible{outline:3px solid #42e0d7;outline-offset:3px}
+#platformControlSection #platformNotificationsList{display:grid;gap:10px;margin-top:12px}
+#platformControlSection #platformNotificationsList>*{min-width:0;overflow-wrap:anywhere}
+@media(max-width:900px){
+ #platformControlSection>.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+ #platformControlSection{padding:14px!important}
+ #platformControlSection>.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #platformControlSection>.grid>.card{padding:13px!important;border-radius:12px!important}
+ #platformControlSection>.grid>.card strong{font-size:.75rem}
+ #platformControlSection>.grid>.card h2{font-size:1.55rem}
+ #platformControlSection>.actions{align-items:stretch}
+ #platformControlSection>.actions button,#platformNotificationsPanel .actions button{width:100%;min-height:46px}
+ #platformControlSection>.actions #platformControlUpdated{width:100%;font-size:.8rem}
+ #platformNotificationsPanel{padding:14px!important}
+ #platformControlSection th,#platformControlSection td{padding:10px;font-size:.8rem}
+}
+@media(max-width:360px){
+ #platformControlSection>.grid{grid-template-columns:1fr}
+}
+</style>
+
+</head>
 <body>
 <header class="at-site-header"><div class="brand">AUDENIA <span>TRACKING</span></div><nav aria-label="Navegação principal"><a class="at-header-link" href="#inicio">Início</a><a class="at-header-link" href="#recursos">Funcionalidades</a><a class="at-header-link" href="#conta">Aceder</a><a class="at-header-link hidden" href="#frota" id="fleetNav">Veículos</a><a class="at-header-link hidden" href="#mensalidades" id="billingNav">Mensalidades</a></nav></header>
 <main>
